@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-11-30
+
 ### Added
 
 - **Every test with one command** (mateusrdp/oxiguitar#273): `scripts/test-all.py` builds and runs all of this repository's tests, with a progress bar, a summary to paste into an issue and a log to diagnose from. The manual has a Features page naming the tests of every feature (CI checks it) and a Testing page.
@@ -23,4 +25,3 @@
 - **OxiGuitar's Flatpak** (#163): when the Flatpak is installed, `install.sh` also installs the sets into its own folder, `~/.var/app/io.github.mateusrdp.OxiGuitar/data/oxiguitar/soundfonts`, the only one the Flatpak can see (hard links where it can, so they take no more room), or only there when OxiGuitar isn't installed any other way; `--uninstall` removes them from both. `--dir`, `--system` and `OXIGUITAR_HOME` leave it out.
 
 ## [0.2.2] - 2026-11-04
-
