@@ -16,14 +16,16 @@ usage() {
 Usage: install.sh [options]
 
   --list           show the sound sets and exit
-  --sets A,B,...   install these sets (or "all"); without it, you are asked
+  --sets A,B,...   install these sets, "default" (those marked * in --list) or
+                   "all"; without it, you are asked
   --dir DIR        install into DIR (default: your OxiGuitar soundfonts folder,
                    and OxiGuitar's Flatpak's own when that is installed)
   --system         install for every user, into /usr/share/oxiguitar/soundfonts
   --patches WHICH  "all" also installs every other instrument ("patch") a set has;
                    "recommended" only the one it recommends; without it, you
                    are asked for each set that has others (--yes: recommended)
-  --yes            do not ask for confirmation (installs all sets unless --sets)
+  --yes            do not ask for confirmation (installs the default sets
+                   unless --sets)
   --uninstall      remove the named sets instead (needs --sets)
   --help           this text
 TXT
@@ -52,6 +54,14 @@ case "$patches" in ""|all|recommended) ;; *) die "--patches takes all or recomme
 
 field() { awk -F'|' -v id="$1" -v n="$2" '$1 == "set" && $2 == id { print $n }' "$sets_file"; }
 all_ids() { awk -F'|' '$1 == "set" { print $2 }' "$sets_file"; }
+# The sets installed when none is named (marked 1 in sets.txt).
+default_ids() { awk -F'|' '$1 == "set" && $11 == 1 { print $2 }' "$sets_file"; }
+mark() { [ "$(field "$1" 11)" = 1 ] && echo "*" || echo " "; }
+# A set's place among the sets of its role, in sets.txt's order, which the
+# MIDI plugin plays the first of where nothing is picked (its drum kits).
+order() {
+    awk -F'|' -v id="$1" -v role="$(field "$1" 4)" '$1 == "set" && $4 == role { if ($2 == id) { print n + 0; exit } n++ }' "$sets_file"
+}
 hosts() {
     awk -F'|' -v id="$1" '$1 == "file" && $2 == id { print $5 }' "$sets_file" |
         sed -e 's#^[a-z]*://##' -e 's#/.*##' | sort -u | tr '\n' ' ' | sed 's/ $//'
@@ -63,10 +73,12 @@ extra_bytes() { awk -F'|' -v id="$1" '$1 == "extra" && $2 == id { print $4 }' "$
 patch_count() { awk -F'|' -v id="$1" '$1 == "patch" && $2 == id { n++ } END { print n + 0 }' "$sets_file"; }
 
 if [ "$list" = 1 ]; then
-    printf '%-18s %-10s %-12s %s\n' "SET" "SIZE" "LICENCE" "CREDIT"
+    printf '  %-24s %-10s %-14s %s\n' "SET" "SIZE" "LICENCE" "CREDIT"
     for id in $(all_ids); do
-        printf '%-18s %-10s %-12s %s\n' "$id" "$(mb "$(field "$id" 9)")" "$(field "$id" 5)" "$(field "$id" 6)"
+        printf '%s %-24s %-10s %-14s %s\n' "$(mark "$id")" "$id" "$(mb "$(field "$id" 9)")" "$(field "$id" 5)" "$(field "$id" 6)"
     done
+    echo
+    echo "* installed by default (--yes, or Enter at the question)"
     exit 0
 fi
 
@@ -106,23 +118,28 @@ fi
 # Which sets.
 if [ -z "$want" ]; then
     if [ "$yes" = 1 ]; then
-        want=all
+        want=default
     elif [ "$remove" = 1 ]; then
         die "say which sets to remove with --sets (see --list)"
     else
         echo "OxiGuitar sound sets:"
         echo
         for id in $(all_ids); do
-            printf '  %-18s %-10s %s\n' "$id" "$(mb "$(field "$id" 9)")" "$(field "$id" 5)"
+            printf '%s %-24s %-10s %s\n' "$(mark "$id")" "$id" "$(mb "$(field "$id" 9)")" "$(field "$id" 5)"
         done
         echo
-        printf 'Which sets? Names separated by commas, or "all" [all]: '
+        echo "* installed by default. The drum kits are sm-drums, naked-drums and drums"
+        echo "  (the MuldjordKit): install any of them; OxiGuitar plays the first one here."
+        echo
+        printf 'Which sets? Names separated by commas, "default" or "all" [default]: '
         read -r want || want=""
-        [ -n "$want" ] || want=all
+        [ -n "$want" ] || want=default
     fi
 fi
 if [ "$want" = all ]; then
     chosen="$(all_ids)"
+elif [ "$want" = default ]; then
+    chosen="$(default_ids)"
 else
     chosen=""
     oldifs="$IFS"; IFS=','
@@ -141,6 +158,17 @@ confirm() {
     read -r answer || answer=""
     case "$answer" in y|Y|yes|YES|Yes) return 0 ;; *) return 1 ;; esac
 }
+
+# Nothing in sets.txt may write outside a set's folder or reach anything
+# but a web address (or an archive's member): a sets file given through
+# OXIGUITAR_SETS_FILE is checked as sets.txt is when it is made.
+unsafe="$(awk -F'|' '$1 == "file" {
+        p = $6; u = $5
+        if (p == "" || p ~ /^\// || p ~ /(^|\/)\.\.(\/|$)/ || p ~ /\/\// || p ~ /[\001-\037\177"\\]/ ||
+            !(u ~ /^https:\/\// || u ~ /^file:\/\// || u ~ /^archive:/) || u ~ /[\001-\037\177"\\]/) { print $2 ": " p; exit }
+    }
+    $1 == "archive" && (!($5 ~ /^https:\/\// || $5 ~ /^file:\/\//) || $5 ~ /[\001-\037\177"\\]/) { print $2 ": " $5; exit }' "$sets_file")"
+[ -z "$unsafe" ] || die "$sets_file has an unsafe path or address ($unsafe); nothing was installed"
 
 if [ "$remove" = 1 ]; then
     echo "This removes, from $dir:"
@@ -394,8 +422,8 @@ for id in $chosen; do
     fi
     role="$(field "$id" 4)"
     {
-        printf '{\n  "name": "%s",\n  "role": "%s",\n  "licence": "%s",\n  "credit": "%s",\n  "source": "%s"' \
-            "$(json_escape "$(field "$id" 3)")" "$role" "$(json_escape "$(field "$id" 5)")" \
+        printf '{\n  "name": "%s",\n  "role": "%s",\n  "order": %s,\n  "licence": "%s",\n  "credit": "%s",\n  "source": "%s"' \
+            "$(json_escape "$(field "$id" 3)")" "$role" "$(order "$id")" "$(json_escape "$(field "$id" 5)")" \
             "$(json_escape "$(field "$id" 6)")" "$(json_escape "$(field "$id" 7)")"
         # With the other patches here, the file names each instrument, so the
         # MIDI plugin lists them by name and plays the recommended one.

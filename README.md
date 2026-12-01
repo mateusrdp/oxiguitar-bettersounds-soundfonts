@@ -22,12 +22,30 @@ In plain words: a sound set is a library of recordings that turns notes into sou
 | `steel-guitar` | Steel-string acoustic guitar | 13 MB | GPL-3.0-or-later with exception | FreePats (FSS Steel String Guitar) |
 | `ukulele` | Ukulele | 3 MB | CC0 1.0 | Mateusz Dąbrowski, for FreePats (Ukulele) |
 | `bass` | Electric bass (plucked) | 471 MB | CC0 1.0 | Karoryfer Samples (Black and Blue Basses, plucked) |
-| `drums` | Drum kit (the full DrumGizmo kit, stereo mix) | 347 MB | CC BY 4.0 | Lars Muldjord and the DrumGizmo team, SFZ by kinwie (MuldjordKit, stereo) |
+| `sm-drums` | Drum kit, the default one (SM Drums' whole kit: two rides, five crashes, a china) | 3.6 GB | Public domain | SM Drums (Deeply Sampled Free Drums) |
+| `naked-drums` | Drum kit, on request (Naked Drums' General MIDI program) | 359 MB | CC BY 4.0 | Wilkinson Audio, SFZ by kinwie (Naked Drums, General MIDI) |
+| `drums` | Drum kit, on request (the full DrumGizmo kit, stereo mix) | 347 MB | CC BY 4.0 | Lars Muldjord and the DrumGizmo team, SFZ by kinwie (MuldjordKit, stereo) |
 
 Every set is credited, whatever its licence (see [Credits](#credits)). The
 sets come from [FreePats](https://freepats.zenvoid.org/), a project of
-freely licensed sound banks, the bass and the Black and Green Guitars from Karoryfer Samples, and the drum kit from DrumGizmo; their files
+freely licensed sound banks, the bass and the Black and Green Guitars from Karoryfer Samples, and the drum kits from SM Drums, Wilkinson Audio and DrumGizmo; their files
 are fetched from the places listed in `sets.txt`.
+
+### The drum kits
+
+There are three, and you can install any of them, alone or together.
+**SM Drums** is installed by default: it is the most evenly mixed and has
+the most cymbals. The other two are installed only when you name them:
+**Naked Drums** (General MIDI program) and the **MuldjordKit** (`drums`).
+All three play the same General MIDI drums (kicks, snares, side stick, hi-hat
+closed, open and pedal, six toms, crashes, splash, china, ride and bell); none
+has a clap, tambourine, cowbell or Latin percussion, so those play nothing.
+With more than one installed, OxiGuitar plays SM Drums, then Naked Drums, then
+the MuldjordKit, unless you pick another in its MIDI Sound Sets window.
+
+SM Drums is large: a 3.6 GB download, and about as much memory while a song
+with drums plays. On a computer with 8 GB of memory or less, take one of the
+other two instead (`--sets naked-drums`, about 0.8 GB of memory).
 
 ## Manual
 
@@ -36,9 +54,12 @@ The manual is at <https://mateusrdp.github.io/oxiguitar-bettersounds-soundfonts/
 ## Install
 
 **With the .deb or .rpm** (apt, dnf), installing the package installs the
-sets, for every user: about 1.5 GB, downloaded from their authors and checked
+default sets, for every user: about 4.8 GB, downloaded from their authors and checked
 against the checksums in `sets.txt`. On Debian and Ubuntu the package asks
-first (the default answer is yes, so an unattended install downloads them);
+first, and which sets (the default answers are yes and "default", so an
+unattended install downloads the default ones; name the drum kits you want
+there, or "all"); with dnf, `OXIGUITAR_SETS=naked-drums,bass,...` or `all` in
+the environment of the install names them;
 answering no, or `echo 'oxiguitar-bettersounds-soundfonts oxiguitar-bettersounds-soundfonts/download boolean false' | sudo debconf-set-selections`
 before installing, downloads nothing. With dnf, `OXIGUITAR_SKIP_SOUNDS=1`
 in the environment of the install skips it. Removing the package removes the
@@ -55,9 +76,9 @@ Linux and macOS:
 ```sh
 ./install.sh --list          # what is on offer
 ./install.sh                 # asks which sets, then asks before downloading
-./install.sh --sets bass,drums
-./install.sh --yes           # every set, only the recommended patch of each
-./install.sh --yes --patches all   # every set, every patch
+./install.sh --sets bass,naked-drums
+./install.sh --yes           # the default sets, only the recommended patch of each
+./install.sh --yes --sets all --patches all   # every set, every patch
 ```
 
 Windows (PowerShell):
@@ -65,9 +86,9 @@ Windows (PowerShell):
 ```powershell
 .\install.ps1 -List
 .\install.ps1
-.\install.ps1 -Sets bass,drums
+.\install.ps1 -Sets bass,naked-drums
 .\install.ps1 -Yes
-.\install.ps1 -Yes -Patches all
+.\install.ps1 -Yes -Sets all -Patches all
 ```
 
 If Windows refuses to run the script, run it with
@@ -144,10 +165,14 @@ bass`). Only folders the installer made are removed.
 
 Every set is credited in its `oxiguitar-set.json`, in a `CREDITS.txt` the
 installer writes next to the sets, and in the licence file kept with it.
-The drum kit's licence (CC BY 4.0) asks for this credit wherever the sounds
-are used in a published recording: **Drum samples provided by DrumGizmo.org**.
+SM Drums is in the public domain (as stated on its page at
+[SFZ Instruments](https://sfzinstruments.github.io/drums/sm_drums/); its files
+carry no licence of their own); it is credited all the same. The other two
+kits' licence (CC BY 4.0) asks for a credit wherever the sounds are used in a
+published recording: **Drum samples by Wilkinson Audio (Naked Drums)** for
+Naked Drums, **Drum samples provided by DrumGizmo.org** for the MuldjordKit.
 
-The manual's [Credits](https://mateusrdp.github.io/oxiguitar-bettersounds-soundfonts/credits.html) page lists every set's authors and licence, and the tools the installer uses. Thank you to Karoryfer Samples, the FreePats contributors and the DrumGizmo team for recording these instruments and giving them away.
+The manual's [Credits](https://mateusrdp.github.io/oxiguitar-bettersounds-soundfonts/credits.html) page lists every set's authors and licence, and the tools the installer uses. Thank you to Karoryfer Samples, the FreePats contributors, SM Drums, Wilkinson Audio, the DrumGizmo team and kinwie (who made the Naked Drums and MuldjordKit SFZ programs) for recording these instruments and giving them away.
 
 ## For maintainers
 

@@ -8,7 +8,8 @@
 #
 #   .\install.ps1 -List
 #   .\install.ps1 -Sets bass,drums
-#   .\install.ps1 -Yes                 (all sets, no questions)
+#   .\install.ps1 -Yes                 (the default sets, no questions;
+#                                      -Sets all for every one)
 #   .\install.ps1 -Patches all        (every instrument of each set, not only
 #                                      the recommended one; without it you are
 #                                      asked for each set that has others)
@@ -38,7 +39,8 @@ foreach ($line in [IO.File]::ReadAllLines($setsFile, [Text.Encoding]::UTF8)) {
     $f = $line.Split("|")
     if ($f[0] -eq "set") {
         $catalog[$f[1]] = [pscustomobject]@{ Id = $f[1]; Name = $f[2]; Role = $f[3]; Licence = $f[4]; Credit = $f[5]
-            Source = $f[6]; Count = [int]$f[7]; Bytes = [int64]$f[8]; Notice = $f[9] }
+            Source = $f[6]; Count = [int]$f[7]; Bytes = [int64]$f[8]; Notice = $f[9]
+            Default = ($f.Length -gt 10 -and $f[10] -eq "1") }
         $files[$f[1]] = New-Object System.Collections.ArrayList
         $patchNames[$f[1]] = New-Object System.Collections.ArrayList
     } elseif ($f[0] -eq "extra") {
@@ -52,10 +54,32 @@ foreach ($line in [IO.File]::ReadAllLines($setsFile, [Text.Encoding]::UTF8)) {
     }
 }
 function Mb($b) { "{0:N1} MB" -f ($b / 1e6) }
+function Mark($s) { if ($s.Default) { "*" } else { " " } }
+# A set's place among the sets of its role, in sets.txt's order, which the
+# MIDI plugin plays the first of where nothing is picked (its drum kits).
+function Order($s) { @($catalog.Values | Where-Object { $_.Role -eq $s.Role } | ForEach-Object { $_.Id }).IndexOf($s.Id) }
+
+# Nothing in sets.txt may write outside a set's folder or reach anything but
+# a web address (or an archive's member): a sets file given through
+# OXIGUITAR_SETS_FILE is checked as sets.txt is when it is made.
+$plain = '^[^\x00-\x1f\x7f"\\]*$'
+foreach ($id in $catalog.Keys) {
+    foreach ($f in $files[$id]) {
+        $parts = $f.Path.Split("/")
+        if (-not $f.Path -or $f.Path.StartsWith("/") -or $parts -contains ".." -or $parts -contains "" -or $f.Path -notmatch $plain -or
+            $f.Url -notmatch '^(https://|file://|archive:)' -or $f.Url -notmatch $plain) {
+            throw "$setsFile has an unsafe path or address (${id}: $($f.Path)); nothing was installed"
+        }
+    }
+}
+foreach ($id in $archives.Keys) {
+    if ($archives[$id].Url -notmatch '^(https://|file://)' -or $archives[$id].Url -notmatch $plain) { throw "$setsFile has an unsafe address (${id}); nothing was installed" }
+}
 
 if ($List) {
-    "{0,-18} {1,-10} {2,-12} {3}" -f "SET", "SIZE", "LICENCE", "CREDIT"
-    foreach ($s in $catalog.Values) { "{0,-18} {1,-10} {2,-12} {3}" -f $s.Id, (Mb $s.Bytes), $s.Licence, $s.Credit }
+    "  {0,-24} {1,-10} {2,-14} {3}" -f "SET", "SIZE", "LICENCE", "CREDIT"
+    foreach ($s in $catalog.Values) { "{0} {1,-24} {2,-10} {3,-14} {4}" -f (Mark $s), $s.Id, (Mb $s.Bytes), $s.Licence, $s.Credit }
+    "`n* installed by default (-Yes, or Enter at the question)"
     return
 }
 
@@ -65,16 +89,19 @@ if (-not $Dir) {
 }
 
 if (-not $Sets) {
-    if ($Yes) { $Sets = "all" }
+    if ($Yes) { $Sets = "default" }
     elseif ($Uninstall) { throw "say which sets to remove with -Sets (see -List)" }
     else {
         "OxiGuitar sound sets:`n"
-        foreach ($s in $catalog.Values) { "  {0,-18} {1,-10} {2}" -f $s.Id, (Mb $s.Bytes), $s.Licence }
-        $Sets = Read-Host "`nWhich sets? Names separated by commas, or `"all`" [all]"
-        if (-not $Sets) { $Sets = "all" }
+        foreach ($s in $catalog.Values) { "{0} {1,-24} {2,-10} {3}" -f (Mark $s), $s.Id, (Mb $s.Bytes), $s.Licence }
+        "`n* installed by default. The drum kits are sm-drums, naked-drums and drums"
+        "  (the MuldjordKit): install any of them; OxiGuitar plays the first one here."
+        $Sets = Read-Host "`nWhich sets? Names separated by commas, `"default`" or `"all`" [default]"
+        if (-not $Sets) { $Sets = "default" }
     }
 }
 if ($Sets -eq "all") { $chosen = @($catalog.Keys) }
+elseif ($Sets -eq "default") { $chosen = @($catalog.Values | Where-Object { $_.Default } | ForEach-Object { $_.Id }) }
 else {
     $chosen = @($Sets.Split(",") | ForEach-Object { $_.Trim() } | Where-Object { $_ })
     foreach ($id in $chosen) { if (-not $catalog.Contains($id)) { throw "no such set: $id (see -List)" } }
@@ -256,7 +283,7 @@ try {
                 if (-not (Get-ChildItem -LiteralPath $d.FullName -Force)) { Remove-Item -LiteralPath $d.FullName -Force }
             }
         }
-        $json = "{`n  `"name`": `"$(Json $s.Name)`",`n  `"role`": `"$($s.Role)`",`n  `"licence`": `"$(Json $s.Licence)`",`n  `"credit`": `"$(Json $s.Credit)`",`n  `"source`": `"$(Json $s.Source)`""
+        $json = "{`n  `"name`": `"$(Json $s.Name)`",`n  `"role`": `"$($s.Role)`",`n  `"order`": $(Order $s),`n  `"licence`": `"$(Json $s.Licence)`",`n  `"credit`": `"$(Json $s.Credit)`",`n  `"source`": `"$(Json $s.Source)`""
         # With the other patches here, the file names each instrument, so the
         # MIDI plugin lists them by name and plays the recommended one.
         if ($withExtra[$id]) {

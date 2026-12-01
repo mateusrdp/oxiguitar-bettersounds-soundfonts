@@ -14,6 +14,6 @@ printf 'sfz kit' > "$dir/src/kit.sfz"
 sum="$(sha256sum "$dir/src/kit.sfz" | awk '{print $1}')"
 size="$(wc -c < "$dir/src/kit.sfz" | tr -d ' ')"
 {
-    echo "set|drums|Test|drums|CC0 1.0|Nobody|https://example.org/drums|1|0|"
+    echo "set|drums|Test|drums|CC0 1.0|Nobody|https://example.org/drums|1|0||1"
     echo "file|drums|$sum|$size|file://$(cd "$dir/src" && pwd)/kit.sfz|Kit.sfz"
 } > "$dir/sets.txt"

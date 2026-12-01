@@ -5,7 +5,8 @@
 # Builds oxiguitar-bettersounds-soundfonts-VERSION-1.noarch.rpm: the
 # installer, its list of sets and the command oxiguitar-install-sounds. An
 # RPM cannot ask questions, so installing it is taken as asking for the sets:
-# %post downloads them for every user, unless OXIGUITAR_SKIP_SOUNDS is set
+# %post downloads the default ones (OXIGUITAR_SETS names others, or "all")
+# for every user, unless OXIGUITAR_SKIP_SOUNDS is set
 # (then it says to run the command). Needs rpmbuild.
 #
 # Usage: scripts/package/rpm.sh VERSION OUT-DIR
@@ -45,11 +46,12 @@ cp -a %{_sourcedir}/root/. %{buildroot}/
 %post
 # Installing this package is asking for the sets: they are downloaded for
 # every user now. OXIGUITAR_SKIP_SOUNDS=1 in the environment of the install
-# skips that; OXIGUITAR_PATCHES=all installs every patch of each set, not only
+# skips that; OXIGUITAR_SETS names the sets (default: the default ones, or
+# "all"); OXIGUITAR_PATCHES=all installs every patch of each set, not only
 # the recommended one. A failed download is not a failed installation.
 if [ -n "\${OXIGUITAR_SKIP_SOUNDS:-}" ]; then
     echo "OxiGuitar sound sets not downloaded; run 'sudo oxiguitar-install-sounds --system' to get them."
-elif ! $share/install.sh --yes --system --patches "\${OXIGUITAR_PATCHES:-recommended}"; then
+elif ! $share/install.sh --yes --system --sets "\${OXIGUITAR_SETS:-default}" --patches "\${OXIGUITAR_PATCHES:-recommended}"; then
     echo "OxiGuitar sound sets could not be downloaded." >&2
     echo "Run 'sudo oxiguitar-install-sounds --system' to try again." >&2
 fi
