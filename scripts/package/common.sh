@@ -7,7 +7,7 @@ repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 package="oxiguitar-bettersounds-soundfonts"
 share="/usr/share/oxiguitar-bettersounds"
 summary="Recommended free sound sets for OxiGuitar, and their installer"
-description="Installs OxiGuitar's recommended sound sets (clean, overdriven and distorted electric guitar, nylon and steel-string guitar, ukulele, bass and drums) into the system's sound folder. The sets are downloaded from their authors, checked against pinned checksums, and are not part of this package. Run oxiguitar-install-sounds to choose which ones."
+description="Installs OxiGuitar's recommended sound sets (clean, overdriven and distorted electric guitar, nylon and steel-string guitar, ukulele, bass, and three drum kits: SM Drums by default, Naked Drums and the MuldjordKit on request) into the system's sound folder. The sets are downloaded from their authors, checked against pinned checksums, and are not part of this package. Run oxiguitar-install-sounds to choose which ones."
 
 # files_into TREE: the program, the list of sets and the command.
 files_into() {

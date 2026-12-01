@@ -5,7 +5,8 @@
 # Checks that sets.txt agrees with itself and with sets.in: every set in
 # sets.in is there, each set's file count and size add up, every address is
 # pinned to a commit, every checksum is well formed, and each set has
-# exactly one .sfz, a licence and nothing outside its own folder.
+# exactly one .sfz, a licence (or a public-domain set's statement, kept in
+# sets.in) and nothing outside its own folder, every path safe to pass on.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
@@ -20,7 +21,7 @@ for l in pathlib.Path("sets.txt").read_text(encoding="utf-8").splitlines():
     if not l or l.startswith("#"):
         continue
     f = l.split("|")
-    if f[0] == "set" and len(f) == 10:
+    if f[0] == "set" and len(f) == 11 and f[10] in ("0", "1"):
         sets[f[1]] = f
         files[f[1]] = []
     elif f[0] == "archive" and len(f) == 5:
@@ -68,8 +69,9 @@ for sid, s in sets.items():
     top = [s for s in sfz if s.count("/") == depth]
     if len(top) != 1:
         errors.append(f"{sid}: expected one instrument .sfz, found {len(top)}")
-    # An archive may carry its licence in its readme.
-    if not any(re.match(r"(LICENSE|LICENCE|COPYING)" + ("|README|readme" if arc else ""), f[5], re.I) for f in fs):
+    # An archive may carry its licence in its readme; a public-domain set
+    # may have none (sets.in says where its authors state it).
+    if s[4] != "Public domain" and not any(re.match(r"(LICENSE|LICENCE|COPYING)" + ("|README|readme" if arc else ""), f[5], re.I) for f in fs):
         errors.append(f"{sid}: no licence file")
     if len({f[5] for f in allfs}) != len(allfs):
         errors.append(f"{sid}: a path is listed twice")
@@ -81,8 +83,11 @@ for sid, s in sets.items():
             errors.append(f"{sid}: a quote or backslash in {f[5]}")
         if not (f[4].startswith("archive:") if arc else re.match(r"https://raw\.githubusercontent\.com/[^/]+/[^/]+/[0-9a-f]{40}/", f[4])):
             errors.append(f"{sid}: {f[5]} is not pinned to a commit")
-        if f[5].startswith(("/", "..")) or "/../" in f[5] or "\\" in f[5]:
-            errors.append(f"{sid}: {f[5]} leaves the set's folder")
+        parts = f[5].split("/")
+        if f[5].startswith("/") or ".." in parts or "" in parts or re.search(r"[\x00-\x1f\x7f]", f[5]):
+            errors.append(f"{sid}: {f[5]} leaves the set's folder or is not a plain path")
+if not any(s[10] == "1" for s in sets.values()):
+    errors.append("no set is installed by default")
 for e in errors:
     print("check-sets:", e, file=sys.stderr)
 if errors:
