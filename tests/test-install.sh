@@ -2,9 +2,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Mateus Rocha de Paula and the OxiGuitar contributors
 #
-# Runs install.sh against two made-up sets served from local files: the
-# listing, the install, the metadata, running it twice, a download that does
-# not match its checksum, and the uninstall. Needs no network.
+# Runs install.sh against four made-up sets served from local files: the
+# listing, the default sets and the others, the install, the metadata,
+# running it twice, a download that does not match its checksum, an unsafe
+# sets file, and the uninstall. Needs no network.
 set -eu
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -21,6 +22,7 @@ printf 'sample a' > "$src/samples/a.flac"
 printf 'licence text' > "$src/LICENSE"
 printf 'sfz two' > "$src/two.sfz"
 printf 'sfz alt' > "$src/alt.sfz"
+printf 'sfz four' > "$src/four.sfz"
 sum() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | awk '{print $1}'; else shasum -a 256 "$1" | awk '{print $1}'; fi; }
 size() { wc -c < "$1" | tr -d ' '; }
 arc="$work/arc/third-1.0"; mkdir -p "$arc/samples"
@@ -28,7 +30,7 @@ printf 'sfz three' > "$arc/Three.sfz"; printf 'sample b' > "$arc/samples/b.wav";
 printf 'not wanted' > "$arc/Other.sfz"
 tar -C "$work/arc" -cJf "$work/third.tar.xz" third-1.0
 {
-    echo "set|first|FreePats|clean-guitars|CC0 1.0|Somebody \"Q\" (First)|https://example.org/first|3|0|"
+    echo "set|first|FreePats|clean-guitars|CC0 1.0|Somebody \"Q\" (First)|https://example.org/first|3|0||1"
     echo "file|first|$(sum "$src/one.sfz")|$(size "$src/one.sfz")|file://$url_root/one.sfz|First Guitar.sfz"
     echo "file|first|$(sum "$src/samples/a.flac")|$(size "$src/samples/a.flac")|file://$url_root/samples/a.flac|samples/a.flac"
     echo "file|first|$(sum "$src/LICENSE")|$(size "$src/LICENSE")|file://$url_root/LICENSE|LICENSE"
@@ -36,18 +38,23 @@ tar -C "$work/arc" -cJf "$work/third.tar.xz" third-1.0
     echo "file|first|$(sum "$src/alt.sfz")|$(size "$src/alt.sfz")|file://$url_root/alt.sfz|Alt.sfz|extra"
     echo "patch|first|First Guitar.sfz|clean|1"
     echo "patch|first|Alt.sfz|clean small|0"
-    echo "set|second|FreePats|drums|CC BY 4.0|Somebody Else|https://example.org/second|1|7|Drums by Example.org"
+    echo "set|second|FreePats|drums|CC BY 4.0|Somebody Else|https://example.org/second|1|7|Drums by Example.org|1"
     echo "file|second|$(sum "$src/two.sfz")|$(size "$src/two.sfz")|file://$url_root/two.sfz|Second Kit.sfz"
-    echo "set|third|FreePats|steel-guitars|GPL|Somebody Three|https://example.org/third|3|$(size "$work/third.tar.xz")|"
+    echo "set|third|FreePats|steel-guitars|GPL|Somebody Three|https://example.org/third|3|$(size "$work/third.tar.xz")||1"
     echo "archive|third|$(sum "$work/third.tar.xz")|$(size "$work/third.tar.xz")|file://$arc_url/third.tar.xz"
     echo "file|third|$(sum "$arc/Three.sfz")|$(size "$arc/Three.sfz")|archive:third-1.0/Three.sfz|Third.sfz"
     echo "file|third|$(sum "$arc/samples/b.wav")|$(size "$arc/samples/b.wav")|archive:third-1.0/samples/b.wav|samples/b.wav"
     echo "file|third|$(sum "$arc/readme.txt")|$(size "$arc/readme.txt")|archive:third-1.0/readme.txt|readme.txt"
+    # Another drum kit, installed only when named (or with "all").
+    echo "set|fourth|Other|drums|CC0 1.0|Somebody Four|https://example.org/fourth|1|8||0"
+    echo "file|fourth|$(sum "$src/four.sfz")|$(size "$src/four.sfz")|file://$url_root/four.sfz|Fourth Kit.sfz"
 } > "$work/sets.txt"
 export OXIGUITAR_SETS_FILE="$work/sets.txt"
 out="$work/out"
 
-"$root/install.sh" --list | grep -q '^first ' || fail "--list does not show the first set"
+"$root/install.sh" --list > "$work/log"
+grep -q '^\* first ' "$work/log" || fail "--list does not show the first set as a default"
+grep -q '^  fourth ' "$work/log" || fail "--list does not show the fourth set as not a default"
 
 # Without a yes, nothing is downloaded.
 echo n | "$root/install.sh" --sets first --dir "$out" > "$work/log" || fail "declining failed"
@@ -61,6 +68,31 @@ grep -q 'Somebody \\"Q\\" (First)' "$out/first/oxiguitar-set.json" || fail "cred
 grep -q 'Drums by Example.org' "$out/CREDITS.txt" || fail "notice missing from CREDITS.txt"
 grep -q 'first' "$out/CREDITS.txt" || fail "set missing from CREDITS.txt"
 grep -q 'Drums by Example.org' "$work/log" || fail "notice not shown before the download"
+[ ! -e "$out/fourth" ] || fail "--yes installed a set that is not a default"
+grep -q '"order": 0,' "$out/second/oxiguitar-set.json" || fail "the first drum kit's order is not 0"
+
+# Enter at the question takes the default sets; "all" and a name take the others too.
+printf '\nn\n' | "$root/install.sh" --dir "$out" > "$work/log" || fail "the question failed"
+grep -q 'second: ' "$work/log" || fail "Enter did not take the default sets"
+if grep -q 'fourth: ' "$work/log"; then fail "Enter took a set that is not a default"; fi
+printf 'all\nn\n' | "$root/install.sh" --dir "$out" > "$work/log" || fail "the question failed"
+grep -q 'fourth: ' "$work/log" || fail "all did not take every set"
+"$root/install.sh" --yes --sets fourth --dir "$out" > /dev/null || fail "a named set that is not a default failed"
+[ "$(cat "$out/fourth/Fourth Kit.sfz")" = "sfz four" ] || fail "the named set is missing"
+grep -q '"order": 1,' "$out/fourth/oxiguitar-set.json" || fail "the second drum kit's order is not 1"
+grep -q '"order": 0,' "$out/first/oxiguitar-set.json" || fail "a set alone in its role has an order other than 0"
+"$root/install.sh" --yes --uninstall --sets fourth --dir "$out" > /dev/null || fail "uninstall of the fourth set failed"
+
+# A sets file with a path out of its folder, or an address that is not a web
+# address, is refused before anything is fetched.
+for bad in 's#\|Second Kit\.sfz$#|../../escaped.sfz#' 's#\|Second Kit\.sfz$#|/tmp/escaped.sfz#' 's#file://[^|]*two\.sfz#ftp://example.org/two.sfz#'; do
+    sed -E "$bad" "$work/sets.txt" > "$work/unsafe.txt"
+    if OXIGUITAR_SETS_FILE="$work/unsafe.txt" "$root/install.sh" --yes --sets second --dir "$work/unsafe-out" > "$work/log" 2>&1; then
+        fail "an unsafe sets file was accepted ($bad)"
+    fi
+    grep -q 'unsafe' "$work/log" || fail "no explanation for the unsafe sets file"
+    [ ! -e "$work/unsafe-out/second" ] && [ ! -e "$work/escaped.sfz" ] || fail "something was installed from an unsafe sets file"
+done
 
 [ "$(cat "$out/third/Third.sfz")" = "sfz three" ] || fail "archive entry missing"
 [ "$(cat "$out/third/samples/b.wav")" = "sample b" ] || fail "archive sample missing"

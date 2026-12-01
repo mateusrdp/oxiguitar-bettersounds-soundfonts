@@ -11,7 +11,8 @@ With the sets installed, each list offers them by name (Clean Guitar, Distorted 
 ## What you can do with it
 
 - Get good sounds in one step. Install the package and it downloads the sets, or run the installer by hand on any system.
-- Choose what to download. `./install.sh --list` shows what is on offer, and `--sets bass,drums` takes only those.
+- Choose what to download. `./install.sh --list` shows what is on offer, the default sets marked with `*`, and `--sets bass,naked-drums` takes only those.
+- Choose your drum kits: SM Drums by default, Naked Drums and the MuldjordKit on request, any of them together. OxiGuitar plays SM Drums first; the MIDI plugin's Sound Sets window picks another.
 - Take only the recommended patch of each set, which is the one OxiGuitar plays, or every patch. Some sets hold several instruments, and all of them add about 650 MB.
 - Update or remove sets. Run the installer again, and unchanged files are skipped. `--uninstall` removes what it installed.
 
@@ -22,8 +23,8 @@ You need `bash` and `curl` on Linux and macOS, or PowerShell on Windows. Downloa
 ```sh
 ./install.sh --list          # what is on offer
 ./install.sh                 # asks which sets, then asks before downloading
-./install.sh --sets bass,drums
-./install.sh --yes           # every set, the recommended patch of each
+./install.sh --sets bass,naked-drums
+./install.sh --yes           # the default sets, the recommended patch of each
 ./install.sh --yes --patches all
 ```
 

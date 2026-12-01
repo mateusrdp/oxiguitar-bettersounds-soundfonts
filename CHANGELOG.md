@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Two more drum kits, SM Drums the default** (oxiguitar-midi#46): SM Drums (`sm-drums`, public domain, 3.6 GB) and Naked Drums' General MIDI program (`naked-drums`, Wilkinson Audio, SFZ by kinwie, CC BY 4.0, 359 MB), beside the MuldjordKit (`drums`). Install any combination; SM Drums is installed by default, the other two only when named. All three were checked complete (every sample their programs play is pinned) and play the same General MIDI drums; SM Drums is the most evenly mixed. It also takes about 3.6 GB of memory while drums play: with 8 GB or less, take Naked Drums (0.8 GB). Both are credited in `oxiguitar-set.json`, `CREDITS.txt`, the README and the manual's Credits page.
+- **Default sets**: `--yes` (`-Yes`), Enter at the question, the `.deb`'s question and the `.rpm` install the sets marked `*` by `--list`; `--sets default` names them and `--sets all` takes every set. With dnf, `OXIGUITAR_SETS` names the sets. The `.deb` asks its question of which sets anew (`sound-sets`, default "default"), so an "all" answered before does not bring all three kits on upgrade.
+- **`order` in `oxiguitar-set.json`**: each set's place among the installer's sets of its role, so the MIDI plugin plays SM Drums first when several kits are installed.
+
+### Changed
+
+- **Downloads are sanitised before anything is fetched**: `pin.sh` refuses to pin a path that leaves a set's folder or holds quotes, backslashes, bars or control characters, and both installers refuse a sets file (`OXIGUITAR_SETS_FILE` included) with such a path or with an address that is not `https://` (or `file://`, for tests). Every file is still checked against its pinned SHA-256.
+
 ## [0.2.4] - 2026-11-30
 
 ### Added

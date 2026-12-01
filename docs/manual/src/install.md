@@ -23,7 +23,7 @@ sudo curl -fsSL https://mateusrdp.github.io/oxiguitar-packages/oxiguitar.repo -o
 sudo dnf install oxiguitar-bettersounds-soundfonts
 ```
 
-Installing the package installs the sets for every user, about 1.5 GB, downloaded from their authors and checked against the checksums in `sets.txt`. On Debian and Ubuntu it asks first, and yes is the default, so an unattended install downloads them. To answer no ahead of time:
+Installing the package installs the default sets for every user, about 4.8 GB, downloaded from their authors and checked against the checksums in `sets.txt`. On Debian and Ubuntu it asks first, and which sets: yes and "default" are the answers if nobody is there, so an unattended install downloads the default ones. Name other drum kits there (`naked-drums`, `drums`) or say "all". With dnf, `OXIGUITAR_SETS=all` (or names) in the environment of the install does the same. To answer no ahead of time:
 
 ```sh
 echo 'oxiguitar-bettersounds-soundfonts oxiguitar-bettersounds-soundfonts/download boolean false' | sudo debconf-set-selections

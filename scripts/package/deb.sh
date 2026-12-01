@@ -6,9 +6,10 @@
 # its list of sets, the command oxiguitar-install-sounds, and a debconf
 # question that asks, at priority high (so apt shows it), whether to
 # download the sets to /usr/share/oxiguitar/soundfonts as the package is
-# installed (it also asks, at high, for the recommended patch of each set or
-# all of them). Yes is the default, as installing this package is asking for the
-# sets: an unattended install downloads them all, and a preseeded "false"
+# installed (it also asks, at high, which sets, "default" unless told
+# otherwise, and for the recommended patch of each set or all of them). Yes
+# is the default, as installing this package is asking for the sets: an
+# unattended install downloads the default ones, and a preseeded "false"
 # (or answering no) downloads nothing. A failed download only warns; purging
 # the package removes the sets it installed. Needs dpkg-deb.
 #
@@ -71,19 +72,24 @@ Template: oxiguitar-bettersounds-soundfonts/download
 Type: boolean
 Default: true
 Description: Download OxiGuitar's recommended sound sets now?
- The sound sets are large (about 1.5 GB in all) and are downloaded from their
+ The sound sets are large (about 4.8 GB for the default ones, most of it the
+ SM Drums kit) and are downloaded from their
  authors, not from this package; each file is checked against a pinned
  checksum. They are installed for every user, and OxiGuitar plays with
  them as soon as they are there. If you say no, run
  "oxiguitar-install-sounds --system" later, or "oxiguitar-install-sounds"
  as yourself for your own account.
 
-Template: oxiguitar-bettersounds-soundfonts/sets
+Template: oxiguitar-bettersounds-soundfonts/sound-sets
 Type: string
-Default: all
-Description: Sound sets to download (names separated by commas, or "all"):
- Run "oxiguitar-install-sounds --list"
- for the names, sizes and licences.
+Default: default
+Description: Sound sets to download (names separated by commas, "default" or "all"):
+ "default" is every set but two of the three drum kits: SM Drums is the
+ default kit; naked-drums (Naked Drums, 359 MB) and drums (the MuldjordKit,
+ 347 MB) are smaller and lighter on memory. Name any of them to have them
+ too: OxiGuitar plays SM Drums first, and any of the three can be picked in
+ its MIDI Sound Sets window. Run "oxiguitar-install-sounds --list" for the
+ names, sizes and licences.
 
 Template: oxiguitar-bettersounds-soundfonts/patches
 Type: select
@@ -101,11 +107,15 @@ cat > "$tree/DEBIAN/config" <<'CONFIG'
 #!/bin/sh
 set -e
 . /usr/share/debconf/confmodule
+# The question of which sets defaulted to every set before the drum kits
+# (1 Dec 2026); its answer is not carried over, so "all" saved then does
+# not bring all three kits now: "sound-sets" asks again.
+db_unregister oxiguitar-bettersounds-soundfonts/sets 2>/dev/null || true
 db_input high oxiguitar-bettersounds-soundfonts/download || true
 db_go || true
 db_get oxiguitar-bettersounds-soundfonts/download
 if [ "$RET" = true ]; then
-    db_input high oxiguitar-bettersounds-soundfonts/sets || true
+    db_input high oxiguitar-bettersounds-soundfonts/sound-sets || true
     db_input high oxiguitar-bettersounds-soundfonts/patches || true
     db_go || true
 fi
@@ -118,8 +128,8 @@ set -e
 if [ "\$1" = configure ]; then
     db_get oxiguitar-bettersounds-soundfonts/download
     if [ "\$RET" = true ]; then
-        db_get oxiguitar-bettersounds-soundfonts/sets
-        sets="\${RET:-all}"
+        db_get oxiguitar-bettersounds-soundfonts/sound-sets
+        sets="\${RET:-default}"
         db_get oxiguitar-bettersounds-soundfonts/patches
         patches="\${RET:-recommended}"
         # A failed download is not a failed installation: say how to retry.

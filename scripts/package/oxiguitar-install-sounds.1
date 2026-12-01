@@ -16,7 +16,10 @@ do this themselves as they are installed (the .deb asks first).
 Show the sets and exit.
 .TP
 .BI \-\-sets " NAMES"
-Install these sets (comma-separated), or "all". Without it you are asked.
+Install these sets (comma-separated), "default" (those \-\-list marks with
+*) or "all". Without it you are asked. The drum kits are sm\-drums (the
+default), naked\-drums and drums (the MuldjordKit); any of them can be
+installed, and OxiGuitar plays the first one installed.
 .TP
 .BI \-\-dir " DIR"
 Install into DIR instead of your OxiGuitar soundfonts folder.
@@ -31,7 +34,8 @@ recommended one. Without it the installer asks for each such set, and
 alone means recommended.
 .TP
 .B \-\-yes
-Do not ask for confirmation; installs all sets unless \-\-sets is given.
+Do not ask for confirmation; installs the default sets unless \-\-sets is
+given.
 .TP
 .B \-\-uninstall
 Remove the sets named with \-\-sets.
