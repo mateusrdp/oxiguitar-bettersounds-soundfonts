@@ -91,7 +91,9 @@ for bad in 's#\|Second Kit\.sfz$#|../../escaped.sfz#' 's#\|Second Kit\.sfz$#|/tm
         fail "an unsafe sets file was accepted ($bad)"
     fi
     grep -q 'unsafe' "$work/log" || fail "no explanation for the unsafe sets file"
-    [ ! -e "$work/unsafe-out/second" ] && [ ! -e "$work/escaped.sfz" ] || fail "something was installed from an unsafe sets file"
+    if [ -e "$work/unsafe-out/second" ] || [ -e "$work/escaped.sfz" ]; then
+        fail "something was installed from an unsafe sets file"
+    fi
 done
 
 [ "$(cat "$out/third/Third.sfz")" = "sfz three" ] || fail "archive entry missing"

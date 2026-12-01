@@ -68,7 +68,7 @@ jobs:
           scripts/apt-install.sh debconf-utils
           echo 'oxiguitar-bettersounds-soundfonts oxiguitar-bettersounds-soundfonts/download boolean false' | sudo debconf-set-selections
           sudo env DEBIAN_FRONTEND=noninteractive OXIGUITAR_SETS_FILE="$fixture" dpkg -i dist/*.deb || { sudo apt-get install -f -y && sudo env DEBIAN_FRONTEND=noninteractive OXIGUITAR_SETS_FILE="$fixture" dpkg -i dist/*.deb; }
-          oxiguitar-install-sounds --list > list.txt; grep -q '^drums ' list.txt
+          oxiguitar-install-sounds --list > list.txt; grep -q '^\* drums ' list.txt
           test ! -e "$dir/drums"
           sudo dpkg --purge oxiguitar-bettersounds-soundfonts
           # Installing it (an unattended install, the default answer) installs the sets.
@@ -88,6 +88,9 @@ jobs:
           dpkg-deb -e dist/*.deb "$RUNNER_TEMP/control"
           grep -q 'db_input high oxiguitar-bettersounds-soundfonts/download' "$RUNNER_TEMP/control/config"
           grep -q '^Default: true' "$RUNNER_TEMP/control/templates"
+          # Which sets: the default ones, asked anew (not the old "all").
+          grep -q 'db_input high oxiguitar-bettersounds-soundfonts/sound-sets' "$RUNNER_TEMP/control/config"
+          grep -q '^Default: default' "$RUNNER_TEMP/control/templates"
       - name: Install the .rpm, then remove it
         run: |
           tests/fixture-sets.sh "$RUNNER_TEMP/fixture-rpm"
@@ -97,7 +100,7 @@ jobs:
           rpm -qp --requires dist/*.rpm
           # Skipped on request.
           sudo env OXIGUITAR_SKIP_SOUNDS=1 OXIGUITAR_SETS_FILE="$fixture" rpm -i --nodeps --nosignature dist/*.rpm
-          oxiguitar-install-sounds --list > list.txt; grep -q '^drums ' list.txt
+          oxiguitar-install-sounds --list > list.txt; grep -q '^\* drums ' list.txt
           test ! -e "$dir/drums"
           sudo rpm -e oxiguitar-bettersounds-soundfonts
           # Installed by default.
