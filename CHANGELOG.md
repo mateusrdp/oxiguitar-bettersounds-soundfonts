@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-01
+
 ### Added
 
 - **Two more drum kits, SM Drums the default** (oxiguitar-midi#46): SM Drums (`sm-drums`, public domain, 3.6 GB) and Naked Drums' General MIDI program (`naked-drums`, Wilkinson Audio, SFZ by kinwie, CC BY 4.0, 359 MB), beside the MuldjordKit (`drums`). Install any combination; SM Drums is installed by default, the other two only when named. All three were checked complete (every sample their programs play is pinned) and play the same General MIDI drums; SM Drums is the most evenly mixed. It also takes about 3.6 GB of memory while drums play: with 8 GB or less, take Naked Drums (0.8 GB). Both are credited in `oxiguitar-set.json`, `CREDITS.txt`, the README and the manual's Credits page.
