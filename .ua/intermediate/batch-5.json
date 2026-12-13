@@ -1,0 +1,82 @@
+{
+  "nodes": [
+    {
+      "id": "file:scripts/package/common.sh",
+      "type": "file",
+      "name": "common.sh",
+      "filePath": "scripts/package/common.sh",
+      "summary": "Sourced by deb.sh and rpm.sh: fixes the repository root, package name, share folder and the summary and description strings both packages share, and provides files_into, which lays the package's files into a tree — install.sh and sets.txt under /usr/share/oxiguitar-bettersounds, and the oxiguitar-install-sounds command in /usr/bin as a wrapper around the installer.",
+      "tags": [
+        "packaging",
+        "shell",
+        "shared"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:scripts/package/deb.sh",
+      "type": "file",
+      "name": "deb.sh",
+      "filePath": "scripts/package/deb.sh",
+      "summary": "Builds oxiguitar-bettersounds-soundfonts_VERSION_all.deb with dpkg-deb: the installer, its sets list, the oxiguitar-install-sounds man page, copyright and changelog, and three debconf templates — whether to download the sets now (yes by default), which sets (default), and recommended or all patches — asked at priority high so apt shows them. postinst runs install.sh --yes --system with the answers and only warns when a download fails; postrm on purge removes the set folders the installer made and purges debconf. Needs dpkg-deb.",
+      "tags": [
+        "packaging",
+        "deb",
+        "debconf",
+        "debian"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:scripts/package/rpm.sh",
+      "type": "file",
+      "name": "rpm.sh",
+      "filePath": "scripts/package/rpm.sh",
+      "summary": "Builds the .rpm with rpmbuild from a spec written inline: the installer and sets list under /usr/share/oxiguitar-bettersounds, the oxiguitar-install-sounds command, and a %post that downloads the sets for every user unless OXIGUITAR_SKIP_SOUNDS is set (OXIGUITAR_SETS names them, OXIGUITAR_PATCHES=all takes every patch); a failed download only warns. %preun removes the sets with the package. Needs rpmbuild and rpm.",
+      "tags": [
+        "packaging",
+        "rpm",
+        "fedora",
+        "rpmbuild"
+      ],
+      "complexity": "complex"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:scripts/package/deb.sh",
+      "target": "file:scripts/package/common.sh",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:scripts/package/deb.sh",
+      "target": "file:scripts/package/oxiguitar-install-sounds.1",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:scripts/package/deb.sh",
+      "target": "file:tests/test-packages.sh",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:scripts/package/rpm.sh",
+      "target": "file:scripts/package/common.sh",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:scripts/package/rpm.sh",
+      "target": "file:tests/test-packages.sh",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

@@ -1,0 +1,1713 @@
+{
+  "nodes": [
+    {
+      "id": "pipeline:.github/workflows/ci.yml",
+      "type": "pipeline",
+      "name": "ci.yml",
+      "filePath": ".github/workflows/ci.yml",
+      "summary": "Every push to develop/main and every PR: the installers job runs scripts/check-sets.sh, shellcheck and tests/test-install.sh on Linux, the PowerShell install tests on Windows (5.1 and 7), tests/test-packages.sh against the .deb and .rpm built by scripts/package/deb.sh and rpm.sh, then test-all.py --features-only; the Rust jobs (fmt, lint, test, cargo-deny on MSRV 1.99) stay skipped until a Cargo.toml exists. One ci-success job gates everything else.",
+      "tags": [
+        "ci",
+        "github-actions",
+        "testing",
+        "workflows"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "pipeline:.github/workflows/docs.yml",
+      "type": "pipeline",
+      "name": "docs.yml",
+      "filePath": ".github/workflows/docs.yml",
+      "summary": "Builds the mdBook manual with the pinned MDBOOK_VERSION, fails the job on any WARN or ERROR line in the mdbook output and checks every internal link, then publishes the book to GitHub Pages from main and deploys a PR preview under its number.",
+      "tags": [
+        "ci",
+        "github-actions",
+        "documentation",
+        "mdbook",
+        "workflows"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "pipeline:.github/workflows/pin.yml",
+      "type": "pipeline",
+      "name": "pin.yml",
+      "filePath": ".github/workflows/pin.yml",
+      "summary": "Runs scripts/pin.sh whenever sets.in, sets.txt or pin.sh itself change, fails if the regenerated sets.txt differs from the committed one, and uploads the regenerated file as an artifact. Keeps the pinned checksum list in step with the set list.",
+      "tags": [
+        "ci",
+        "github-actions",
+        "checksums",
+        "workflows"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "pipeline:.github/workflows/publish.yml",
+      "type": "pipeline",
+      "name": "publish.yml",
+      "filePath": ".github/workflows/publish.yml",
+      "summary": "The release-time gate: verifies a release carries install.sh, install.ps1, sets.txt, SHA256SUMS, the .deb, the .rpm and the installer zip, checks the downloaded files against their SHA-256, then dispatches a plugin-published event to mateusrdp/oxiguitar-packages with the PACKAGES_TOKEN.",
+      "tags": [
+        "ci",
+        "github-actions",
+        "release",
+        "workflows"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "pipeline:.github/workflows/release.yml",
+      "type": "pipeline",
+      "name": "release.yml",
+      "filePath": ".github/workflows/release.yml",
+      "summary": "On v* tags and pushes to develop/main: checks the tag matches VERSION, builds the .deb and .rpm with scripts/package/deb.sh and rpm.sh, bundles install.sh, install.ps1, sets.txt and the zip, tests both packages with tests/fixture-sets.sh and scripts/apt-install.sh, and drafts the release from the CHANGELOG.md section. Every PR and push runs the same build as a check.",
+      "tags": [
+        "ci",
+        "github-actions",
+        "release",
+        "packaging",
+        "workflows"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "config:clippy.toml",
+      "type": "config",
+      "name": "clippy.toml",
+      "filePath": "clippy.toml",
+      "summary": "Clippy policy for the repository's future Rust code: MSRV 1.99, and unwrap, expect, panic and indexing-slicing allowed inside tests.",
+      "tags": [
+        "config",
+        "rust",
+        "linting"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:deny.toml",
+      "type": "config",
+      "name": "deny.toml",
+      "filePath": "deny.toml",
+      "summary": "cargo-deny policy: an allow-list of GPL-3.0-or-later-compatible licences, bans and allow rules over the dependency graph, and six build targets. Only takes effect once a Cargo.toml exists; CI's Rust jobs stay skipped until then.",
+      "tags": [
+        "config",
+        "rust",
+        "licensing",
+        "supply-chain"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "config:rustfmt.toml",
+      "type": "config",
+      "name": "rustfmt.toml",
+      "filePath": "rustfmt.toml",
+      "summary": "rustfmt policy for the repository's future Rust code: edition 2024, 100-column lines, field-init shorthand.",
+      "tags": [
+        "config",
+        "rust",
+        "formatting"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:CHANGELOG.md",
+      "type": "document",
+      "name": "CHANGELOG.md",
+      "filePath": "CHANGELOG.md",
+      "summary": "Release notes in keep-a-changelog style: an [Unreleased] section plus one per released version (0.3.0, 0.2.4, 0.2.3, ...), each listing what was Added, Changed or Fixed. release.yml drafts the GitHub release from the section matching the v* tag.",
+      "tags": [
+        "documentation",
+        "changelog",
+        "release"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:CLAUDE.md",
+      "type": "document",
+      "name": "CLAUDE.md",
+      "filePath": "CLAUDE.md",
+      "summary": "Standing rules for Claude sessions working on this repository: read the OxiGuitar project's claude/START-HERE.md first; libraries exactly as published, never commit the corpus, no telemetry or uploads, no emojis, no commit trailers; develop is squash-merged and main only takes merge commits from the maintainer; Rust 1.99 from rustup; scripts/test-all.py must pass before every PR; nothing from this repository goes on crates.io.",
+      "tags": [
+        "documentation",
+        "agent-rules",
+        "process"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:CONTRIBUTING.md",
+      "type": "document",
+      "name": "CONTRIBUTING.md",
+      "filePath": "CONTRIBUTING.md",
+      "summary": "How to contribute: branch from develop and open pull requests against it, the maintainer reviews them; feature branches are squash-merged into develop, main only takes merge commits and v* tags from the maintainer; the ci-success check must be green; every feature comes with tests and a row on the manual's Features page; run scripts/test-all.py before opening a PR.",
+      "tags": [
+        "documentation",
+        "contributing",
+        "process"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "README.md",
+      "summary": "The repository's face: what a sound set is in plain words, a table of the eleven sets (sound, size, licence, author) with the three drum kits explained and their memory trade-offs, the manual link, install instructions for the .deb/.rpm, install.sh, install.ps1 and oxiguitar-install-sounds, and the Credits section crediting FreePats, Karoryfer Samples, SM Drums, Wilkinson Audio and DrumGizmo.",
+      "tags": [
+        "documentation",
+        "readme",
+        "overview"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:sets.txt",
+      "type": "document",
+      "name": "sets.txt",
+      "filePath": "sets.txt",
+      "summary": "The pinned list of every file of every sound set, generated by scripts/pin.sh from sets.in: pipe-separated lines carrying each file's SHA-256, size and commit-pinned URL, plus set/archive/extra header lines naming the eleven sets, their licences and defaults. The installers check every download against this and trust nothing else; check-sets.sh validates it against sets.in.",
+      "tags": [
+        "checksums",
+        "pinned",
+        "data",
+        "sets"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:install.ps1",
+      "type": "file",
+      "name": "install.ps1",
+      "filePath": "install.ps1",
+      "summary": "The Windows installer (PowerShell 5.1 and 7): reads sets.txt, asks which sets and patches or takes --sets/--patches, downloads in parallel with a runspace pool, checks every file against its pinned SHA-256 before installing, and places the sets in OxiGuitar's soundfonts folder (the Flatpak's own included); supports --dir, --system, --uninstall and --yes.",
+      "tags": [
+        "installer",
+        "powershell",
+        "windows",
+        "download"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:install.sh",
+      "type": "file",
+      "name": "install.sh",
+      "filePath": "install.sh",
+      "summary": "The Linux/macOS/Flatpak installer: the same contract as install.ps1 — reads sets.txt, asks or takes --sets, downloads with parallel curl workers (sequential wget fallback), checks every file against its pinned SHA-256 as a whole before installing anything, and handles OxiGuitar's Flatpak folder, --system, --dir, --uninstall and --yes.",
+      "tags": [
+        "installer",
+        "shell",
+        "linux",
+        "download"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:install.ps1:Get-Files",
+      "type": "function",
+      "name": "Get-Files",
+      "filePath": "install.ps1",
+      "lineRange": [
+        170,
+        202
+      ],
+      "summary": "Downloads a list of files with a runspace pool of OXIGUITAR_JOBS workers (default 8), showing a progress counter, and returns the targets that failed so the caller can verify checksums and abort.",
+      "tags": [
+        "download",
+        "powershell",
+        "parallel",
+        "installer"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:install.sh:download_files",
+      "type": "function",
+      "name": "download_files",
+      "filePath": "install.sh",
+      "lineRange": [
+        280,
+        338
+      ],
+      "summary": "Downloads a set's file list with up to OXIGUITAR_JOBS parallel curl workers (one curl config file per worker, a progress counter on screen; a sequential wget fallback when curl is absent), then checks every downloaded file against its pinned SHA-256 as a whole: anything that failed or mismatches is thrown away, and the first mismatch stops the install.",
+      "tags": [
+        "download",
+        "parallel",
+        "checksums",
+        "installer"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:install.sh:fetch",
+      "type": "function",
+      "name": "fetch",
+      "filePath": "install.sh",
+      "lineRange": [
+        238,
+        246
+      ],
+      "summary": "Downloads one URL to a file with curl (3 retries, 20 s connect timeout) or falls back to wget; exits with an error when neither is installed.",
+      "tags": [
+        "download",
+        "curl",
+        "installer"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:install.sh:usage",
+      "type": "function",
+      "name": "usage",
+      "filePath": "install.sh",
+      "lineRange": [
+        14,
+        32
+      ],
+      "summary": "Prints the --help text: every option (--list, --sets, --dir, --system, --patches, --yes, --uninstall, --help) with what it does and its default.",
+      "tags": [
+        "cli",
+        "help",
+        "installer"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/README.md",
+      "type": "document",
+      "name": "README.md (manual)",
+      "filePath": "docs/manual/src/README.md",
+      "summary": "The manual's overview: what a sound set is and why recorded sets sound better than a system General MIDI set, the table of the eleven sets with sizes and licences, the three drum kits and their memory trade-offs, what each licence shape means (CC0, public domain, CC BY 4.0, GPL with exception), and how the MIDI plugin finds the sets after installing.",
+      "tags": [
+        "documentation",
+        "manual",
+        "overview"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/manual/src/SUMMARY.md",
+      "type": "document",
+      "name": "SUMMARY.md",
+      "filePath": "docs/manual/src/SUMMARY.md",
+      "summary": "The mdBook table of contents: the overview first, then How to use it, Architecture and strategy, Requirements and assumptions, Installing, Hear it, Features and their tests, Testing, and Credits.",
+      "tags": [
+        "documentation",
+        "manual",
+        "mdbook",
+        "navigation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/credits.md",
+      "type": "document",
+      "name": "credits.md",
+      "filePath": "docs/manual/src/credits.md",
+      "summary": "Credits for every set (Karoryfer Samples, FreePats and its contributors, SM Drums, Wilkinson Audio, DrumGizmo and kinwie, with licences and links), the credit lines Naked Drums' and the MuldjordKit's licence asks for, the tools the installer uses (bash, curl, PowerShell, debconf, mdBook), and thanks to the sample authors.",
+      "tags": [
+        "documentation",
+        "manual",
+        "credits",
+        "licensing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/features.md",
+      "type": "document",
+      "name": "features.md",
+      "filePath": "docs/manual/src/features.md",
+      "summary": "Every feature of the repository with the test that checks it, named as a stage of tests/suite.json (stage:NAME, windows: and linux: prefixes for system-specific stages): the sets list, the installer's behaviours (list, ask, install, defaults, patches, checksums, re-run, uninstall, Flatpak, shellcheck), and the .deb and .rpm behaviours. test-all.py checks that every row names a stage that exists.",
+      "tags": [
+        "documentation",
+        "manual",
+        "features",
+        "testing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/manual/src/hear-it.md",
+      "type": "document",
+      "name": "hear-it.md",
+      "filePath": "docs/manual/src/hear-it.md",
+      "summary": "OxiGuitar's reference songs played with the recorded sets and with General MIDI sets, side by side: MP3s rendered with oxiguitar-cli play (no effects, no editing) — a band, bass, drums, guitar techniques with the recorded sets, and a band, bends, strums and drums with General MIDI — each with what plays it and its licence.",
+      "tags": [
+        "documentation",
+        "manual",
+        "examples",
+        "audio"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/how-it-works.md",
+      "type": "document",
+      "name": "how-it-works.md",
+      "filePath": "docs/manual/src/how-it-works.md",
+      "summary": "The architecture in prose: sets.in says which instrument belongs to each set, scripts/pin.sh reads it and writes the commit-pinned sets.txt, and the installers download nothing until asked and check every file against its SHA-256. Then the strategy (honest and boring downloads), the current limitations (one instrument per job, no piano, sources can move, big downloads), what is left out on purpose (no hosting, no editing, the app never connects), and where help is wanted.",
+      "tags": [
+        "documentation",
+        "manual",
+        "architecture",
+        "strategy"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/manual/src/install.md",
+      "type": "document",
+      "name": "install.md",
+      "filePath": "docs/manual/src/install.md",
+      "summary": "How to install: the .deb/.rpm from the signed GitHub Pages package repository (apt and dnf commands, the debconf question and how to pre-answer it, OXIGUITAR_SETS and OXIGUITAR_SKIP_SOUNDS for dnf, removal), or by hand on any system from a release zip with install.sh or install.ps1.",
+      "tags": [
+        "documentation",
+        "manual",
+        "installation",
+        "packages"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/manual/src/requirements.md",
+      "type": "document",
+      "name": "requirements.md",
+      "filePath": "docs/manual/src/requirements.md",
+      "summary": "What you need and what is assumed: about 4.8 GB of disk, memory for what plays (SM Drums takes about 3.6 GB; 8 GB or less means Naked Drums or the MuldjordKit), bash and curl or PowerShell, and a sound plugin that plays SFZ and SoundFont; the installer only fetches from the places sets.txt lists, after you say yes, and stops rather than substituting when a source moves.",
+      "tags": [
+        "documentation",
+        "manual",
+        "requirements"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/testing.md",
+      "type": "document",
+      "name": "testing.md",
+      "filePath": "docs/manual/src/testing.md",
+      "summary": "How to run every test with one command (python3 scripts/test-all.py): the tools each stage needs, the eight stages it runs (sets list, shell lint, both installers, Windows PowerShell 5.1, .deb, .rpm, the Features-page check), what the run leaves in target/test-all/ (summary.md, test-all.log), exit codes, what to do when something fails, and the --release, --ignore-rust-version and --out options.",
+      "tags": [
+        "documentation",
+        "manual",
+        "testing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/manual/src/use-cases.md",
+      "type": "document",
+      "name": "use-cases.md",
+      "filePath": "docs/manual/src/use-cases.md",
+      "summary": "How to use the sets: install them, press Play, and each kind of track picks its matching set; the MIDI plugin's Sound Sets dialog shows and changes the choice. Then the installer by hand (--list, --sets, --yes, --patches, -ExecutionPolicy Bypass on Windows), where the sets go on each system (including the Flatpak's folder and hard links), and what each set's folder holds.",
+      "tags": [
+        "documentation",
+        "manual",
+        "usage",
+        "installer"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:scripts/apt-install.sh",
+      "type": "file",
+      "name": "apt-install.sh",
+      "filePath": "scripts/apt-install.sh",
+      "summary": "Installs packages on a GitHub Actions Ubuntu runner without letting a bad mirror fail the job: apt is never stopped for being slow, only for being stuck — its download folders are watched and it is stopped and retried when they stop growing, each retry moves the used mirror to the back of the list, and what a try downloaded stays in apt's cache. The same file in every OxiGuitar repository.",
+      "tags": [
+        "ci",
+        "shell",
+        "apt",
+        "infrastructure"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:scripts/check-sets.sh",
+      "type": "file",
+      "name": "check-sets.sh",
+      "filePath": "scripts/check-sets.sh",
+      "summary": "Checks that sets.txt agrees with itself and with sets.in, as a bash wrapper around an embedded python3 program: every set in sets.in is present, file counts and byte totals add up, every address is pinned to a commit (a raw.githubusercontent.com URL with a 40-hex commit, or archive:), every checksum is well-formed 64-hex, each set has exactly one instrument .sfz in the shallowest folder that has one, a licence file (public-domain sets excepted), no duplicated paths, no quotes, backslashes or control characters, nothing outside the set's folder, and at least one default set. Exits 1 with a check-sets: line per problem.",
+      "tags": [
+        "validation",
+        "checksums",
+        "sets",
+        "ci"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:scripts/pin.sh",
+      "type": "file",
+      "name": "pin.sh",
+      "filePath": "scripts/pin.sh",
+      "summary": "Reads sets.in and writes sets.txt: for every set it resolves the files the instrument plays (following #includes and #define substitutions as a player would), downloads each file once to compute its SHA-256 and size, keeps only what the .sfz plays plus the licence and readme, and emits commit-pinned lines. A set whose .sfz plays a file not in the repository, or that #includes another file, stops the run; every kept path must stay inside the set's folder and be plain text. A set that is one .tar.xz is hashed whole and file by file. Addresses already in sets.txt are not downloaded again, the address holding the commit.",
+      "tags": [
+        "checksums",
+        "pinning",
+        "sets",
+        "generator"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:scripts/apt-install.sh:rotate_mirrors",
+      "type": "function",
+      "name": "rotate_mirrors",
+      "filePath": "scripts/apt-install.sh",
+      "lineRange": [
+        95,
+        124
+      ],
+      "summary": "Moves the mirror with the best priority to the back of /etc/apt/apt-mirrors.txt and renumbers the list, so the next try fetches from a different mirror; mirrors without a priority count as last, as apt does.",
+      "tags": [
+        "apt",
+        "mirrors",
+        "ci"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/apt-install.sh:watched_apt",
+      "type": "function",
+      "name": "watched_apt",
+      "filePath": "scripts/apt-install.sh",
+      "lineRange": [
+        66,
+        91
+      ],
+      "summary": "Runs apt-get in the background while watching the bytes in its download folders: returns apt's status when it finishes, or 124 after killing it when nothing has downloaded for STALL seconds (default 120).",
+      "tags": [
+        "apt",
+        "watchdog",
+        "ci"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/pin.sh:archive_set",
+      "type": "function",
+      "name": "archive_set",
+      "filePath": "scripts/pin.sh",
+      "lineRange": [
+        202,
+        233
+      ],
+      "summary": "Pins a set that is one .tar.xz: hashes the archive whole, downloads it, refuses unsafe member paths, finds the entry .sfz exactly once, computes the files it references from the archive's tree, keeps top-level licence and readme files, renames the instrument to its destination name, and hashes every kept file so the installer can pick them out after unpacking; emits the set with its archive line.",
+      "tags": [
+        "archive",
+        "checksums",
+        "sets"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:scripts/pin.sh:emit",
+      "type": "function",
+      "name": "emit",
+      "filePath": "scripts/pin.sh",
+      "lineRange": [
+        153,
+        170
+      ],
+      "summary": "Appends a set's lines to sets.txt: the set header, the extra totals when other patches exist, the archive line for a set that is one .tar.xz, then the sorted file lines (the recommended patch's files first, the others marked extra) and the patch lines naming each instrument. Every path is checked for safety first.",
+      "tags": [
+        "output",
+        "sets",
+        "formatting"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/pin.sh:patch_name",
+      "type": "function",
+      "name": "patch_name",
+      "filePath": "scripts/pin.sh",
+      "lineRange": [
+        182,
+        190
+      ],
+      "summary": "Derives a short instrument name from a file path: no folder, no leading number, no trailing date (20YYMMDD), no product prefix; underscores become spaces.",
+      "tags": [
+        "naming",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/pin.sh:referenced",
+      "type": "function",
+      "name": "referenced",
+      "filePath": "scripts/pin.sh",
+      "lineRange": [
+        88,
+        150
+      ],
+      "summary": "The files an .sfz plays and #includes, as repository paths. Reads the instrument as a player does: each #include is replaced by the file's text where it stands, and #define $name value replaces $name in what follows (the DrumGizmo kit redefines $instr and $mic between its regions). Sample paths and includes are tried relative to the instrument's own folder first, where players resolve them, and failing that to the including file's.",
+      "tags": [
+        "sfz",
+        "parsing",
+        "resolution"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:scripts/pin.sh:sha",
+      "type": "function",
+      "name": "sha",
+      "filePath": "scripts/pin.sh",
+      "lineRange": [
+        70,
+        85
+      ],
+      "summary": "Downloads a URL in 1 MiB chunks and returns its SHA-256 and size, retrying up to four times with a 120 s timeout; an address already in sets.txt is answered from the old list without downloading.",
+      "tags": [
+        "download",
+        "checksums",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:scripts/package/common.sh",
+      "type": "file",
+      "name": "common.sh",
+      "filePath": "scripts/package/common.sh",
+      "summary": "Sourced by deb.sh and rpm.sh: fixes the repository root, package name, share folder and the summary and description strings both packages share, and provides files_into, which lays the package's files into a tree — install.sh and sets.txt under /usr/share/oxiguitar-bettersounds, and the oxiguitar-install-sounds command in /usr/bin as a wrapper around the installer.",
+      "tags": [
+        "packaging",
+        "shell",
+        "shared"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:scripts/package/deb.sh",
+      "type": "file",
+      "name": "deb.sh",
+      "filePath": "scripts/package/deb.sh",
+      "summary": "Builds oxiguitar-bettersounds-soundfonts_VERSION_all.deb with dpkg-deb: the installer, its sets list, the oxiguitar-install-sounds man page, copyright and changelog, and three debconf templates — whether to download the sets now (yes by default), which sets (default), and recommended or all patches — asked at priority high so apt shows them. postinst runs install.sh --yes --system with the answers and only warns when a download fails; postrm on purge removes the set folders the installer made and purges debconf. Needs dpkg-deb.",
+      "tags": [
+        "packaging",
+        "deb",
+        "debconf",
+        "debian"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:scripts/package/rpm.sh",
+      "type": "file",
+      "name": "rpm.sh",
+      "filePath": "scripts/package/rpm.sh",
+      "summary": "Builds the .rpm with rpmbuild from a spec written inline: the installer and sets list under /usr/share/oxiguitar-bettersounds, the oxiguitar-install-sounds command, and a %post that downloads the sets for every user unless OXIGUITAR_SKIP_SOUNDS is set (OXIGUITAR_SETS names them, OXIGUITAR_PATCHES=all takes every patch); a failed download only warns. %preun removes the sets with the package. Needs rpmbuild and rpm.",
+      "tags": [
+        "packaging",
+        "rpm",
+        "fedora",
+        "rpmbuild"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "config:tests/suite.json",
+      "type": "config",
+      "name": "suite.json",
+      "filePath": "tests/suite.json",
+      "summary": "This repository's test suite description, read by scripts/test-all.py: seven stages — sets list (check-sets.sh), shell lint (shellcheck over every shell script), install.sh, install.ps1 (PowerShell 7), install.ps1 under Windows PowerShell 5.1 (Windows only), .deb and .rpm (Linux only, built and checked without installing) — each with its command, the tools it needs, its operating systems and the doc line the Features page mirrors.",
+      "tags": [
+        "testing",
+        "suite",
+        "stages",
+        "config"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:tests/fixture-sets.sh",
+      "type": "file",
+      "name": "fixture-sets.sh",
+      "filePath": "tests/fixture-sets.sh",
+      "summary": "Makes a sets.txt in a given folder with one tiny set, drums, served from a local file:// address, so the packages can be tested installing sets without the network or 1.2 GB: writes a minimal kit.sfz, computes its checksum and size, and emits the set and file lines. Used with OXIGUITAR_SETS_FILE; the Release workflow uses it to test the .deb and .rpm.",
+      "tags": [
+        "testing",
+        "fixture",
+        "sets"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tests/test-install.ps1",
+      "type": "file",
+      "name": "test-install.ps1",
+      "filePath": "tests/test-install.ps1",
+      "summary": "Runs install.ps1 against four made-up sets served from local files — the same fixtures test-install.sh builds for install.sh, including a .tar.xz archive set — with no network: the listing, the defaults, the install, the metadata, running twice, a checksum mismatch, an unsafe sets file and the uninstall. Needs no network; run under pwsh or Windows PowerShell 5.1.",
+      "tags": [
+        "testing",
+        "installer",
+        "powershell"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:tests/test-install.sh",
+      "type": "file",
+      "name": "test-install.sh",
+      "filePath": "tests/test-install.sh",
+      "summary": "Runs install.sh against four made-up sets served from local files — plain sets, an archive set, and fixtures for the failure paths — with no network: the listing, the default sets and the others, the install, the metadata written per set, running it twice, a download that does not match its checksum, an unsafe sets file, and the uninstall. Needs bash and curl.",
+      "tags": [
+        "testing",
+        "installer",
+        "shell"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:tests/test-packages.sh",
+      "type": "file",
+      "name": "test-packages.sh",
+      "filePath": "tests/test-packages.sh",
+      "summary": "Builds the .deb or the .rpm as the Release workflow does and checks it without installing it: the .deb is linted where lintian is installed, its control files must ask at priority high with yes as the default and install the sets after configuring, and it must ship oxiguitar-install-sounds; the .rpm is built with a pre-release version (dash spelled as tilde), its scripts must honour OXIGUITAR_SKIP_SOUNDS and install the sets, and it must ship the command. scripts/test-all.py runs it as two stages.",
+      "tags": [
+        "testing",
+        "packaging",
+        "deb",
+        "rpm"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:scripts/test-all.py:Cargo",
+      "type": "class",
+      "name": "Cargo",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        312,
+        469
+      ],
+      "summary": "Drives cargo for the Rust half of the run: builds every test binary with cargo test --no-run (learning which package and target each one is from the JSON compiler-artifact messages), lists the tests that would run and the ignored ones, then runs them with --no-fail-fast, parsing results, failure output and crashes as they stream.",
+      "tags": [
+        "cargo",
+        "testing",
+        "rust"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:scripts/test-all.py:Out",
+      "type": "class",
+      "name": "Out",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        69,
+        136
+      ],
+      "summary": "The terminal and the log file: every line goes to both, with colour and a redrawn progress bar on a real terminal (or a line every 30 s otherwise), a lock so streamed output from threads stays intact, and ANSI sequences turned on for Windows consoles.",
+      "tags": [
+        "output",
+        "logging",
+        "progress-bar"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "config:.github/dependabot.yml",
+      "type": "config",
+      "name": "dependabot.yml",
+      "filePath": ".github/dependabot.yml",
+      "summary": "Dependabot configuration: weekly version-update pull requests for the Rust crates (once Cargo.toml exists) and for the workflows' GitHub Actions, both into develop, at most five open per ecosystem.",
+      "tags": [
+        "config",
+        "dependabot",
+        "dependencies",
+        "ci"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:docs/manual/book.toml",
+      "type": "config",
+      "name": "book.toml",
+      "filePath": "docs/manual/book.toml",
+      "summary": "The mdBook configuration for the Better sounds manual: title, authors, language, src folder, and the HTML output settings (repository and edit links to GitHub, light default theme with navy dark, search enabled). .github/workflows/docs.yml builds it with the pinned mdBook version and publishes it to GitHub Pages.",
+      "tags": [
+        "config",
+        "mdbook",
+        "documentation",
+        "manual"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:.github/pull_request_template.md",
+      "type": "document",
+      "name": "pull_request_template.md",
+      "filePath": ".github/pull_request_template.md",
+      "summary": "The pull request template: what changed (one or two sentences, linking the issue or roadmap item), how to try it, and a checklist — tests added or updated, docs/CHANGELOG/ROADMAP updated, CREDITS.md for anything ported, no test-corpus files and no network use outside user-started downloads.",
+      "tags": [
+        "documentation",
+        "pull-request",
+        "template"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:VERSION",
+      "type": "file",
+      "name": "VERSION",
+      "filePath": "VERSION",
+      "summary": "The repository's single version string (0.3.0). release.yml checks a v* tag matches it, stamps it into the .deb and .rpm, and appends ~dev<run number> for non-tag builds.",
+      "tags": [
+        "version",
+        "release",
+        "metadata"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:scripts/package/oxiguitar-install-sounds.1",
+      "type": "file",
+      "name": "oxiguitar-install-sounds.1",
+      "filePath": "scripts/package/oxiguitar-install-sounds.1",
+      "summary": "The man page for oxiguitar-install-sounds, the command both packages ship: what it shows and asks before downloading, and every option (--list, --sets, --dir, --system, --patches, --yes, --uninstall) with the drum kit names and defaults. deb.sh and rpm.sh install it gzipped into the package's man folder.",
+      "tags": [
+        "documentation",
+        "man-page",
+        "cli"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:scripts/test-all.py",
+      "type": "file",
+      "name": "test-all.py",
+      "filePath": "scripts/test-all.py",
+      "summary": "The repository's one test runner, run by scripts/test-all.py in every OxiGuitar repository: reads tests/suite.json, runs each stage your system can run (skipping the rest with a note), drives cargo for the Rust half when there is any, checks the Features page against the stages, and leaves summary.md and test-all.log in target/test-all/<date>-<time>/. This copy is runner version 1.0.0; the manual's Testing page documents it.",
+      "tags": [
+        "testing",
+        "runner",
+        "python",
+        "ci"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:sets.in",
+      "type": "file",
+      "name": "sets.in",
+      "filePath": "sets.in",
+      "summary": "The input to pin.sh: one pipe-separated line per sound set — id, name, role (the MIDI plugin's row, or none for sets meant to be picked), licence, credit, GitHub repository or archive URL, pinned commit, the instrument's .sfz, its installed name, any licence notice, a patches glob and whether it is a default — preceded by the comments explaining every field. Eleven sets: eight instruments, three drum kits, SM Drums the default.",
+      "tags": [
+        "sets",
+        "input",
+        "pinning",
+        "data"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:build_plugin_files",
+      "type": "function",
+      "name": "build_plugin_files",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        738,
+        759
+      ],
+      "summary": "Builds the suite's plugins as .oxp files for this system in a destination folder: cargo rustc --locked --release with the oxp feature as a cdylib, finds the built library for this OS, and copies it to <name>.oxp; returns the paths made and a note, stopping at the first build that fails or produces nothing.",
+      "tags": [
+        "build",
+        "plugin",
+        "cargo"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:cache_dir",
+      "type": "function",
+      "name": "cache_dir",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        686,
+        697
+      ],
+      "summary": "Where fetched releases of the core are kept between runs, shared by every OxiGuitar repository on the machine (~/.cache/oxiguitar-test-all, the macOS and Windows cache folders, or OXIGUITAR_TEST_CACHE).",
+      "tags": [
+        "cache",
+        "platform",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:cargo_with_progress",
+      "type": "function",
+      "name": "cargo_with_progress",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        668,
+        683
+      ],
+      "summary": "Runs a cargo command with --message-format=json-render-diagnostics, counting compiler-artifact messages to drive a progress bar.",
+      "tags": [
+        "cargo",
+        "progress-bar",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:check_features",
+      "type": "function",
+      "name": "check_features",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        589,
+        619
+      ],
+      "summary": "Checks every feature on the Features page names at least one test and every test it names exists; tokens may be system-qualified (linux:...) or name a stage:, and tests for other systems are listed separately, not as problems.",
+      "tags": [
+        "features",
+        "validation",
+        "testing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:corpus_through_core",
+      "type": "function",
+      "name": "corpus_through_core",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        840,
+        931
+      ],
+      "summary": "The big corpus stage: every corpus file through the newest core's oxiguitar-cli in a scratch OXIGUITAR_HOME — detected, read with info, then converted to each of our formats and read back twice more, the third trip changing nothing the second wrote; writes corpus-through-core.json with a failure per file (size, SHA-256, last error lines).",
+      "tags": [
+        "corpus",
+        "conversion",
+        "testing",
+        "cli"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:scripts/test-all.py:describe_corpus",
+      "type": "function",
+      "name": "describe_corpus",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        262,
+        280
+      ],
+      "summary": "Walks the corpus folder recursively and logs every file's path, size and SHA-256 (skipping hashes above 64 MB), returning totals by extension for the summary.",
+      "tags": [
+        "corpus",
+        "hashing",
+        "reporting"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:env_info",
+      "type": "function",
+      "name": "env_info",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        937,
+        973
+      ],
+      "summary": "The environment block of the summary: runner version, repository, date, system, python, rustc, cargo, git commit, branch and dirty state, options, set OXIGUITAR_* variables, and corpus totals.",
+      "tags": [
+        "reporting",
+        "environment",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:fetch_readers",
+      "type": "function",
+      "name": "fetch_readers",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        823,
+        837
+      ],
+      "summary": "Downloads the newest releases of other format plugins through the core release's own scripts/released-plugins.sh, so files of their formats can be written in ours.",
+      "tags": [
+        "readers",
+        "download",
+        "corpus"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:info_text",
+      "type": "function",
+      "name": "info_text",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        790,
+        808
+      ],
+      "summary": "oxiguitar-cli info --bars on a score file: the score's structure bar by bar, with the file's own name replaced by FILE and the import log left out, so two readings of the same file compare equal.",
+      "tags": [
+        "cli",
+        "comparison",
+        "corpus"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:latest_core_tag",
+      "type": "function",
+      "name": "latest_core_tag",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        629,
+        651
+      ],
+      "summary": "The tag of the newest published release of OxiGuitar (pre-releases count, until v1.0): GitHub's releases API first, falling back to git ls-remote when the API does not answer.",
+      "tags": [
+        "github",
+        "releases",
+        "network"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        1119,
+        1344
+      ],
+      "summary": "The entry point: parses options, loads suite.json, sets up the corpus and environment, skips everything for a plugin of another system, then runs the setup steps, the cargo build, list and run, the plugin stages (core, plugin files, contract, corpus through the core), suite.json's extra stages, the features-page check, and writes the summary; returns 0 passed, 1 failed, 2 could not start.",
+      "tags": [
+        "entry-point",
+        "orchestration",
+        "testing"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:scripts/test-all.py:parse_features",
+      "type": "function",
+      "name": "parse_features",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        558,
+        579
+      ],
+      "summary": "Reads the manual's Features page tables into (feature, [test ids]) rows, taking the test names from the Tests column's backticked tokens.",
+      "tags": [
+        "features",
+        "parsing",
+        "documentation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:plugin_names",
+      "type": "function",
+      "name": "plugin_names",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        811,
+        820
+      ],
+      "summary": "The names this repository's plugin manifests give (what oxiguitar-cli detect prints), read from each manifest.",
+      "tags": [
+        "plugin",
+        "manifest",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:prepare_core",
+      "type": "function",
+      "name": "prepare_core",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        700,
+        735
+      ],
+      "summary": "A checkout of the core — the newest release into the shared cache, or the --core DIR the user gives — with oxiguitar-cli and oxiguitar-plugin-test built; returns None with a note when it cannot be had (no network, or the core does not build here).",
+      "tags": [
+        "core",
+        "build",
+        "cache"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_capture",
+      "type": "function",
+      "name": "run_capture",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        151,
+        164
+      ],
+      "summary": "Runs a short command and returns (exit status, output), never raising: 127 when the program is not found, 124 on timeout, 126 on other OS errors. Resolves the program along PATH first, so Windows does not pick up System32's bash before Git's.",
+      "tags": [
+        "subprocess",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_contract",
+      "type": "function",
+      "name": "run_contract",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        762,
+        787
+      ],
+      "summary": "Runs the newest core's oxiguitar-plugin-test checker on each built plugin file, with the plugins they need beside them (--with), collecting FAIL lines; skipped when the checker cannot load them.",
+      "tags": [
+        "contract",
+        "testing",
+        "plugin"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_setup",
+      "type": "function",
+      "name": "run_setup",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        523,
+        549
+      ],
+      "summary": "Runs a setup step from suite.json before the build: fetches or builds something the tests need, and with env_from_stdout turns the step's last printed line into an environment variable for everything after it.",
+      "tags": [
+        "testing",
+        "setup",
+        "suite"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_stage",
+      "type": "function",
+      "name": "run_stage",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        475,
+        520
+      ],
+      "summary": "Runs one command from suite.json's stages: skipped when it is for another system, needs a missing tool, or its ready check fails; an advisory stage (a speed budget) that fails is reported but does not fail the run.",
+      "tags": [
+        "testing",
+        "stages",
+        "suite"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:stream",
+      "type": "function",
+      "name": "stream",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        167,
+        183
+      ],
+      "summary": "Runs a long command, sending every output line to the log and to a callback as it arrives, and returns its exit status (127 when the program is missing).",
+      "tags": [
+        "subprocess",
+        "streaming",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:tail",
+      "type": "function",
+      "name": "tail",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        987,
+        1004
+      ],
+      "summary": "The lines worth reading of a failure: backtraces left out (they are in the log), head and tail kept when there are too many.",
+      "tags": [
+        "reporting",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:this_os",
+      "type": "function",
+      "name": "this_os",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        209,
+        218
+      ],
+      "summary": "The OS the tests are built for and run on — linux, macos or windows — read from the Rust host triple, falling back to platform.system().",
+      "tags": [
+        "platform",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:write_summary",
+      "type": "function",
+      "name": "write_summary",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        1007,
+        1113
+      ],
+      "summary": "Writes target/test-all/<time>/summary.md: the result line, environment table, stage table, failure details, contract failures, per-corpus-test tables with failing files and their hashes, the features-page check, and the 'Reporting a problem' steps; returns whether everything passed.",
+      "tags": [
+        "reporting",
+        "summary",
+        "documentation"
+      ],
+      "complexity": "complex"
+    }
+  ],
+  "edges": [
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:scripts/apt-install.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:scripts/check-sets.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:scripts/test-all.py",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:tests/test-install.ps1",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:tests/test-install.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:tests/test-packages.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/docs.yml",
+      "target": "config:docs/manual/book.toml",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/pin.yml",
+      "target": "file:scripts/pin.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/release.yml",
+      "target": "document:CHANGELOG.md",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/release.yml",
+      "target": "file:VERSION",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/release.yml",
+      "target": "file:scripts/apt-install.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/release.yml",
+      "target": "file:scripts/package/deb.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/release.yml",
+      "target": "file:scripts/package/rpm.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/release.yml",
+      "target": "file:tests/fixture-sets.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "document:README.md",
+      "target": "document:CONTRIBUTING.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:install.ps1",
+      "target": "function:install.ps1:Get-Files",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:install.sh",
+      "target": "function:install.sh:download_files",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:install.sh",
+      "target": "function:install.sh:fetch",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:install.sh",
+      "target": "function:install.sh:usage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/README.md",
+      "target": "document:docs/manual/src/hear-it.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/README.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/credits.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/hear-it.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/how-it-works.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/install.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/requirements.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/testing.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/use-cases.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "config:tests/suite.json",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:scripts/test-all.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "document:sets.txt",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "file:scripts/pin.sh",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "file:sets.in",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/install.md",
+      "target": "document:docs/manual/src/use-cases.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/install.md",
+      "target": "file:install.ps1",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/install.md",
+      "target": "file:install.sh",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "file:scripts/test-all.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:scripts/apt-install.sh",
+      "target": "function:scripts/apt-install.sh:rotate_mirrors",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/apt-install.sh",
+      "target": "function:scripts/apt-install.sh:watched_apt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/pin.sh",
+      "target": "function:scripts/pin.sh:archive_set",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/pin.sh",
+      "target": "function:scripts/pin.sh:emit",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/pin.sh",
+      "target": "function:scripts/pin.sh:patch_name",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/pin.sh",
+      "target": "function:scripts/pin.sh:referenced",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/pin.sh",
+      "target": "function:scripts/pin.sh:sha",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/package/deb.sh",
+      "target": "file:scripts/package/common.sh",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:scripts/package/deb.sh",
+      "target": "file:scripts/package/oxiguitar-install-sounds.1",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:scripts/package/rpm.sh",
+      "target": "file:scripts/package/common.sh",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "config:tests/suite.json",
+      "target": "file:scripts/test-all.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:docs/manual/book.toml",
+      "target": "document:docs/manual/src/SUMMARY.md",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "class:scripts/test-all.py:Cargo",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "class:scripts/test-all.py:Out",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:build_plugin_files",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:cache_dir",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:cargo_with_progress",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:check_features",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:corpus_through_core",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:describe_corpus",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:env_info",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:fetch_readers",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:info_text",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:latest_core_tag",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:parse_features",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:plugin_names",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:prepare_core",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_capture",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_contract",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_setup",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_stage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:stream",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:tail",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:this_os",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:write_summary",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    }
+  ]
+}
