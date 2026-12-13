@@ -1,0 +1,283 @@
+{
+  "nodes": [
+    {
+      "id": "document:docs/manual/src/README.md",
+      "type": "document",
+      "name": "README.md (manual)",
+      "filePath": "docs/manual/src/README.md",
+      "summary": "The manual's overview: what a sound set is and why recorded sets sound better than a system General MIDI set, the table of the eleven sets with sizes and licences, the three drum kits and their memory trade-offs, what each licence shape means (CC0, public domain, CC BY 4.0, GPL with exception), and how the MIDI plugin finds the sets after installing.",
+      "tags": [
+        "documentation",
+        "manual",
+        "overview"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/manual/src/SUMMARY.md",
+      "type": "document",
+      "name": "SUMMARY.md",
+      "filePath": "docs/manual/src/SUMMARY.md",
+      "summary": "The mdBook table of contents: the overview first, then How to use it, Architecture and strategy, Requirements and assumptions, Installing, Hear it, Features and their tests, Testing, and Credits.",
+      "tags": [
+        "documentation",
+        "manual",
+        "mdbook",
+        "navigation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/credits.md",
+      "type": "document",
+      "name": "credits.md",
+      "filePath": "docs/manual/src/credits.md",
+      "summary": "Credits for every set (Karoryfer Samples, FreePats and its contributors, SM Drums, Wilkinson Audio, DrumGizmo and kinwie, with licences and links), the credit lines Naked Drums' and the MuldjordKit's licence asks for, the tools the installer uses (bash, curl, PowerShell, debconf, mdBook), and thanks to the sample authors.",
+      "tags": [
+        "documentation",
+        "manual",
+        "credits",
+        "licensing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/features.md",
+      "type": "document",
+      "name": "features.md",
+      "filePath": "docs/manual/src/features.md",
+      "summary": "Every feature of the repository with the test that checks it, named as a stage of tests/suite.json (stage:NAME, windows: and linux: prefixes for system-specific stages): the sets list, the installer's behaviours (list, ask, install, defaults, patches, checksums, re-run, uninstall, Flatpak, shellcheck), and the .deb and .rpm behaviours. test-all.py checks that every row names a stage that exists.",
+      "tags": [
+        "documentation",
+        "manual",
+        "features",
+        "testing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/manual/src/hear-it.md",
+      "type": "document",
+      "name": "hear-it.md",
+      "filePath": "docs/manual/src/hear-it.md",
+      "summary": "OxiGuitar's reference songs played with the recorded sets and with General MIDI sets, side by side: MP3s rendered with oxiguitar-cli play (no effects, no editing) — a band, bass, drums, guitar techniques with the recorded sets, and a band, bends, strums and drums with General MIDI — each with what plays it and its licence.",
+      "tags": [
+        "documentation",
+        "manual",
+        "examples",
+        "audio"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/how-it-works.md",
+      "type": "document",
+      "name": "how-it-works.md",
+      "filePath": "docs/manual/src/how-it-works.md",
+      "summary": "The architecture in prose: sets.in says which instrument belongs to each set, scripts/pin.sh reads it and writes the commit-pinned sets.txt, and the installers download nothing until asked and check every file against its SHA-256. Then the strategy (honest and boring downloads), the current limitations (one instrument per job, no piano, sources can move, big downloads), what is left out on purpose (no hosting, no editing, the app never connects), and where help is wanted.",
+      "tags": [
+        "documentation",
+        "manual",
+        "architecture",
+        "strategy"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/manual/src/install.md",
+      "type": "document",
+      "name": "install.md",
+      "filePath": "docs/manual/src/install.md",
+      "summary": "How to install: the .deb/.rpm from the signed GitHub Pages package repository (apt and dnf commands, the debconf question and how to pre-answer it, OXIGUITAR_SETS and OXIGUITAR_SKIP_SOUNDS for dnf, removal), or by hand on any system from a release zip with install.sh or install.ps1.",
+      "tags": [
+        "documentation",
+        "manual",
+        "installation",
+        "packages"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/manual/src/requirements.md",
+      "type": "document",
+      "name": "requirements.md",
+      "filePath": "docs/manual/src/requirements.md",
+      "summary": "What you need and what is assumed: about 4.8 GB of disk, memory for what plays (SM Drums takes about 3.6 GB; 8 GB or less means Naked Drums or the MuldjordKit), bash and curl or PowerShell, and a sound plugin that plays SFZ and SoundFont; the installer only fetches from the places sets.txt lists, after you say yes, and stops rather than substituting when a source moves.",
+      "tags": [
+        "documentation",
+        "manual",
+        "requirements"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/testing.md",
+      "type": "document",
+      "name": "testing.md",
+      "filePath": "docs/manual/src/testing.md",
+      "summary": "How to run every test with one command (python3 scripts/test-all.py): the tools each stage needs, the eight stages it runs (sets list, shell lint, both installers, Windows PowerShell 5.1, .deb, .rpm, the Features-page check), what the run leaves in target/test-all/ (summary.md, test-all.log), exit codes, what to do when something fails, and the --release, --ignore-rust-version and --out options.",
+      "tags": [
+        "documentation",
+        "manual",
+        "testing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/manual/src/use-cases.md",
+      "type": "document",
+      "name": "use-cases.md",
+      "filePath": "docs/manual/src/use-cases.md",
+      "summary": "How to use the sets: install them, press Play, and each kind of track picks its matching set; the MIDI plugin's Sound Sets dialog shows and changes the choice. Then the installer by hand (--list, --sets, --yes, --patches, -ExecutionPolicy Bypass on Windows), where the sets go on each system (including the Flatpak's folder and hard links), and what each set's folder holds.",
+      "tags": [
+        "documentation",
+        "manual",
+        "usage",
+        "installer"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "document:docs/manual/src/README.md",
+      "target": "document:docs/manual/src/hear-it.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/README.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/credits.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/hear-it.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/how-it-works.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/install.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/requirements.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/testing.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/use-cases.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "config:tests/suite.json",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:scripts/test-all.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "document:sets.txt",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "file:scripts/pin.sh",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "file:sets.in",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/install.md",
+      "target": "document:docs/manual/src/use-cases.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/install.md",
+      "target": "file:install.ps1",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/install.md",
+      "target": "file:install.sh",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "file:scripts/test-all.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

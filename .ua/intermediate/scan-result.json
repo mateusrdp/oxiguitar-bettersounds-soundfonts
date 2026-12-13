@@ -1,0 +1,291 @@
+{
+  "scriptCompleted": true,
+  "contentDigest": "51c2a849550a0c7b874f4e433ce24b55d1d29232f7ba06ef97e7bed4094d1355",
+  "files": [
+    {
+      "path": ".github/dependabot.yml",
+      "language": "yaml",
+      "sizeLines": 16,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".github/pull_request_template.md",
+      "language": "markdown",
+      "sizeLines": 14,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "language": "yaml",
+      "sizeLines": 208,
+      "fileCategory": "infra"
+    },
+    {
+      "path": ".github/workflows/docs.yml",
+      "language": "yaml",
+      "sizeLines": 89,
+      "fileCategory": "infra"
+    },
+    {
+      "path": ".github/workflows/pin.yml",
+      "language": "yaml",
+      "sizeLines": 34,
+      "fileCategory": "infra"
+    },
+    {
+      "path": ".github/workflows/publish.yml",
+      "language": "yaml",
+      "sizeLines": 50,
+      "fileCategory": "infra"
+    },
+    {
+      "path": ".github/workflows/release.yml",
+      "language": "yaml",
+      "sizeLines": 137,
+      "fileCategory": "infra"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "language": "markdown",
+      "sizeLines": 39,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "CLAUDE.md",
+      "language": "markdown",
+      "sizeLines": 35,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "language": "markdown",
+      "sizeLines": 24,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "README.md",
+      "language": "markdown",
+      "sizeLines": 198,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "VERSION",
+      "language": "unknown",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "clippy.toml",
+      "language": "toml",
+      "sizeLines": 5,
+      "fileCategory": "config"
+    },
+    {
+      "path": "deny.toml",
+      "language": "toml",
+      "sizeLines": 64,
+      "fileCategory": "config"
+    },
+    {
+      "path": "docs/manual/book.toml",
+      "language": "toml",
+      "sizeLines": 19,
+      "fileCategory": "config"
+    },
+    {
+      "path": "docs/manual/src/README.md",
+      "language": "markdown",
+      "sizeLines": 48,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/manual/src/SUMMARY.md",
+      "language": "markdown",
+      "sizeLines": 12,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/manual/src/credits.md",
+      "language": "markdown",
+      "sizeLines": 29,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/manual/src/features.md",
+      "language": "markdown",
+      "sizeLines": 41,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/manual/src/hear-it.md",
+      "language": "markdown",
+      "sizeLines": 45,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/manual/src/how-it-works.md",
+      "language": "markdown",
+      "sizeLines": 32,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/manual/src/install.md",
+      "language": "markdown",
+      "sizeLines": 36,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/manual/src/requirements.md",
+      "language": "markdown",
+      "sizeLines": 13,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/manual/src/testing.md",
+      "language": "markdown",
+      "sizeLines": 63,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/manual/src/use-cases.md",
+      "language": "markdown",
+      "sizeLines": 56,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "install.ps1",
+      "language": "powershell",
+      "sizeLines": 317,
+      "fileCategory": "script"
+    },
+    {
+      "path": "install.sh",
+      "language": "shell",
+      "sizeLines": 482,
+      "fileCategory": "script"
+    },
+    {
+      "path": "rustfmt.toml",
+      "language": "toml",
+      "sizeLines": 3,
+      "fileCategory": "config"
+    },
+    {
+      "path": "scripts/apt-install.sh",
+      "language": "shell",
+      "sizeLines": 140,
+      "fileCategory": "script"
+    },
+    {
+      "path": "scripts/check-sets.sh",
+      "language": "shell",
+      "sizeLines": 96,
+      "fileCategory": "script"
+    },
+    {
+      "path": "scripts/package/common.sh",
+      "language": "shell",
+      "sizeLines": 20,
+      "fileCategory": "script"
+    },
+    {
+      "path": "scripts/package/deb.sh",
+      "language": "shell",
+      "sizeLines": 173,
+      "fileCategory": "script"
+    },
+    {
+      "path": "scripts/package/oxiguitar-install-sounds.1",
+      "language": "1",
+      "sizeLines": 43,
+      "fileCategory": "code"
+    },
+    {
+      "path": "scripts/package/rpm.sh",
+      "language": "shell",
+      "sizeLines": 87,
+      "fileCategory": "script"
+    },
+    {
+      "path": "scripts/pin.sh",
+      "language": "shell",
+      "sizeLines": 305,
+      "fileCategory": "script"
+    },
+    {
+      "path": "scripts/test-all.py",
+      "language": "python",
+      "sizeLines": 1352,
+      "fileCategory": "code"
+    },
+    {
+      "path": "sets.in",
+      "language": "in",
+      "sizeLines": 46,
+      "fileCategory": "code"
+    },
+    {
+      "path": "sets.txt",
+      "language": "txt",
+      "sizeLines": 13686,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "tests/fixture-sets.sh",
+      "language": "shell",
+      "sizeLines": 19,
+      "fileCategory": "script"
+    },
+    {
+      "path": "tests/suite.json",
+      "language": "json",
+      "sizeLines": 105,
+      "fileCategory": "config"
+    },
+    {
+      "path": "tests/test-install.ps1",
+      "language": "powershell",
+      "sizeLines": 117,
+      "fileCategory": "script"
+    },
+    {
+      "path": "tests/test-install.sh",
+      "language": "shell",
+      "sizeLines": 217,
+      "fileCategory": "script"
+    },
+    {
+      "path": "tests/test-packages.sh",
+      "language": "shell",
+      "sizeLines": 57,
+      "fileCategory": "script"
+    }
+  ],
+  "totalFiles": 43,
+  "filteredByIgnore": 0,
+  "estimatedComplexity": "moderate",
+  "failures": [],
+  "stats": {
+    "filesScanned": 43,
+    "byCategory": {
+      "config": 6,
+      "docs": 16,
+      "infra": 5,
+      "code": 4,
+      "script": 12
+    },
+    "byLanguage": {
+      "1": 1,
+      "yaml": 6,
+      "markdown": 15,
+      "unknown": 1,
+      "toml": 4,
+      "powershell": 2,
+      "shell": 10,
+      "python": 1,
+      "in": 1,
+      "txt": 1,
+      "json": 1
+    }
+  }
+}
