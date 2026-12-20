@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-20
+
 ### Changed
 
 - The manual's picture of the MIDI plugin's Sound Sets window is retaken in the dark theme.
