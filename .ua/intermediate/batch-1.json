@@ -1,0 +1,176 @@
+{
+  "nodes": [
+    {
+      "id": "pipeline:.github/workflows/ci.yml",
+      "type": "pipeline",
+      "name": "ci.yml",
+      "filePath": ".github/workflows/ci.yml",
+      "summary": "Every push to develop/main and every PR: the installers job runs scripts/check-sets.sh, shellcheck and tests/test-install.sh on Linux, the PowerShell install tests on Windows (5.1 and 7), tests/test-packages.sh against the .deb and .rpm built by scripts/package/deb.sh and rpm.sh, then test-all.py --features-only; the Rust jobs (fmt, lint, test, cargo-deny on MSRV 1.99) stay skipped until a Cargo.toml exists. One ci-success job gates everything else.",
+      "tags": [
+        "ci",
+        "github-actions",
+        "testing",
+        "workflows"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "pipeline:.github/workflows/docs.yml",
+      "type": "pipeline",
+      "name": "docs.yml",
+      "filePath": ".github/workflows/docs.yml",
+      "summary": "Builds the mdBook manual with the pinned MDBOOK_VERSION, fails the job on any WARN or ERROR line in the mdbook output and checks every internal link, then publishes the book to GitHub Pages from main and deploys a PR preview under its number.",
+      "tags": [
+        "ci",
+        "github-actions",
+        "documentation",
+        "mdbook",
+        "workflows"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "pipeline:.github/workflows/pin.yml",
+      "type": "pipeline",
+      "name": "pin.yml",
+      "filePath": ".github/workflows/pin.yml",
+      "summary": "Runs scripts/pin.sh whenever sets.in, sets.txt or pin.sh itself change, fails if the regenerated sets.txt differs from the committed one, and uploads the regenerated file as an artifact. Keeps the pinned checksum list in step with the set list.",
+      "tags": [
+        "ci",
+        "github-actions",
+        "checksums",
+        "workflows"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "pipeline:.github/workflows/publish.yml",
+      "type": "pipeline",
+      "name": "publish.yml",
+      "filePath": ".github/workflows/publish.yml",
+      "summary": "The release-time gate: verifies a release carries install.sh, install.ps1, sets.txt, SHA256SUMS, the .deb, the .rpm and the installer zip, checks the downloaded files against their SHA-256, then dispatches a plugin-published event to mateusrdp/oxiguitar-packages with the PACKAGES_TOKEN.",
+      "tags": [
+        "ci",
+        "github-actions",
+        "release",
+        "workflows"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "pipeline:.github/workflows/release.yml",
+      "type": "pipeline",
+      "name": "release.yml",
+      "filePath": ".github/workflows/release.yml",
+      "summary": "On v* tags and pushes to develop/main: checks the tag matches VERSION, builds the .deb and .rpm with scripts/package/deb.sh and rpm.sh, bundles install.sh, install.ps1, sets.txt and the zip, tests both packages with tests/fixture-sets.sh and scripts/apt-install.sh, and drafts the release from the CHANGELOG.md section. Every PR and push runs the same build as a check.",
+      "tags": [
+        "ci",
+        "github-actions",
+        "release",
+        "packaging",
+        "workflows"
+      ],
+      "complexity": "complex"
+    }
+  ],
+  "edges": [
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:scripts/apt-install.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:scripts/check-sets.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:scripts/test-all.py",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:tests/test-install.ps1",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:tests/test-install.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:tests/test-packages.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/docs.yml",
+      "target": "config:docs/manual/book.toml",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/pin.yml",
+      "target": "file:scripts/pin.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/release.yml",
+      "target": "document:CHANGELOG.md",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/release.yml",
+      "target": "file:VERSION",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/release.yml",
+      "target": "file:scripts/apt-install.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/release.yml",
+      "target": "file:scripts/package/deb.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/release.yml",
+      "target": "file:scripts/package/rpm.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/release.yml",
+      "target": "file:tests/fixture-sets.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    }
+  ]
+}

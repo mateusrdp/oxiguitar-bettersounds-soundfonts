@@ -1,0 +1,215 @@
+{
+  "nodes": [
+    {
+      "id": "file:scripts/apt-install.sh",
+      "type": "file",
+      "name": "apt-install.sh",
+      "filePath": "scripts/apt-install.sh",
+      "summary": "Installs packages on a GitHub Actions Ubuntu runner without letting a bad mirror fail the job: apt is never stopped for being slow, only for being stuck — its download folders are watched and it is stopped and retried when they stop growing, each retry moves the used mirror to the back of the list, and what a try downloaded stays in apt's cache. The same file in every OxiGuitar repository.",
+      "tags": [
+        "ci",
+        "shell",
+        "apt",
+        "infrastructure"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:scripts/check-sets.sh",
+      "type": "file",
+      "name": "check-sets.sh",
+      "filePath": "scripts/check-sets.sh",
+      "summary": "Checks that sets.txt agrees with itself and with sets.in, as a bash wrapper around an embedded python3 program: every set in sets.in is present, file counts and byte totals add up, every address is pinned to a commit (a raw.githubusercontent.com URL with a 40-hex commit, or archive:), every checksum is well-formed 64-hex, each set has exactly one instrument .sfz in the shallowest folder that has one, a licence file (public-domain sets excepted), no duplicated paths, no quotes, backslashes or control characters, nothing outside the set's folder, and at least one default set. Exits 1 with a check-sets: line per problem.",
+      "tags": [
+        "validation",
+        "checksums",
+        "sets",
+        "ci"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:scripts/pin.sh",
+      "type": "file",
+      "name": "pin.sh",
+      "filePath": "scripts/pin.sh",
+      "summary": "Reads sets.in and writes sets.txt: for every set it resolves the files the instrument plays (following #includes and #define substitutions as a player would), downloads each file once to compute its SHA-256 and size, keeps only what the .sfz plays plus the licence and readme, and emits commit-pinned lines. A set whose .sfz plays a file not in the repository, or that #includes another file, stops the run; every kept path must stay inside the set's folder and be plain text. A set that is one .tar.xz is hashed whole and file by file. Addresses already in sets.txt are not downloaded again, the address holding the commit.",
+      "tags": [
+        "checksums",
+        "pinning",
+        "sets",
+        "generator"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:scripts/apt-install.sh:rotate_mirrors",
+      "type": "function",
+      "name": "rotate_mirrors",
+      "filePath": "scripts/apt-install.sh",
+      "lineRange": [
+        95,
+        124
+      ],
+      "summary": "Moves the mirror with the best priority to the back of /etc/apt/apt-mirrors.txt and renumbers the list, so the next try fetches from a different mirror; mirrors without a priority count as last, as apt does.",
+      "tags": [
+        "apt",
+        "mirrors",
+        "ci"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/apt-install.sh:watched_apt",
+      "type": "function",
+      "name": "watched_apt",
+      "filePath": "scripts/apt-install.sh",
+      "lineRange": [
+        66,
+        91
+      ],
+      "summary": "Runs apt-get in the background while watching the bytes in its download folders: returns apt's status when it finishes, or 124 after killing it when nothing has downloaded for STALL seconds (default 120).",
+      "tags": [
+        "apt",
+        "watchdog",
+        "ci"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/pin.sh:archive_set",
+      "type": "function",
+      "name": "archive_set",
+      "filePath": "scripts/pin.sh",
+      "lineRange": [
+        202,
+        233
+      ],
+      "summary": "Pins a set that is one .tar.xz: hashes the archive whole, downloads it, refuses unsafe member paths, finds the entry .sfz exactly once, computes the files it references from the archive's tree, keeps top-level licence and readme files, renames the instrument to its destination name, and hashes every kept file so the installer can pick them out after unpacking; emits the set with its archive line.",
+      "tags": [
+        "archive",
+        "checksums",
+        "sets"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:scripts/pin.sh:emit",
+      "type": "function",
+      "name": "emit",
+      "filePath": "scripts/pin.sh",
+      "lineRange": [
+        153,
+        170
+      ],
+      "summary": "Appends a set's lines to sets.txt: the set header, the extra totals when other patches exist, the archive line for a set that is one .tar.xz, then the sorted file lines (the recommended patch's files first, the others marked extra) and the patch lines naming each instrument. Every path is checked for safety first.",
+      "tags": [
+        "output",
+        "sets",
+        "formatting"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/pin.sh:patch_name",
+      "type": "function",
+      "name": "patch_name",
+      "filePath": "scripts/pin.sh",
+      "lineRange": [
+        182,
+        190
+      ],
+      "summary": "Derives a short instrument name from a file path: no folder, no leading number, no trailing date (20YYMMDD), no product prefix; underscores become spaces.",
+      "tags": [
+        "naming",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/pin.sh:referenced",
+      "type": "function",
+      "name": "referenced",
+      "filePath": "scripts/pin.sh",
+      "lineRange": [
+        88,
+        150
+      ],
+      "summary": "The files an .sfz plays and #includes, as repository paths. Reads the instrument as a player does: each #include is replaced by the file's text where it stands, and #define $name value replaces $name in what follows (the DrumGizmo kit redefines $instr and $mic between its regions). Sample paths and includes are tried relative to the instrument's own folder first, where players resolve them, and failing that to the including file's.",
+      "tags": [
+        "sfz",
+        "parsing",
+        "resolution"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:scripts/pin.sh:sha",
+      "type": "function",
+      "name": "sha",
+      "filePath": "scripts/pin.sh",
+      "lineRange": [
+        70,
+        85
+      ],
+      "summary": "Downloads a URL in 1 MiB chunks and returns its SHA-256 and size, retrying up to four times with a 120 s timeout; an address already in sets.txt is answered from the old list without downloading.",
+      "tags": [
+        "download",
+        "checksums",
+        "utility"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:scripts/apt-install.sh",
+      "target": "function:scripts/apt-install.sh:rotate_mirrors",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/apt-install.sh",
+      "target": "function:scripts/apt-install.sh:watched_apt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/pin.sh",
+      "target": "function:scripts/pin.sh:archive_set",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/pin.sh",
+      "target": "function:scripts/pin.sh:emit",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/pin.sh",
+      "target": "function:scripts/pin.sh:patch_name",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/pin.sh",
+      "target": "function:scripts/pin.sh:referenced",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/pin.sh",
+      "target": "function:scripts/pin.sh:sha",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    }
+  ]
+}

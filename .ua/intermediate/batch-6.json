@@ -1,0 +1,80 @@
+{
+  "nodes": [
+    {
+      "id": "config:tests/suite.json",
+      "type": "config",
+      "name": "suite.json",
+      "filePath": "tests/suite.json",
+      "summary": "This repository's test suite description, read by scripts/test-all.py: seven stages — sets list (check-sets.sh), shell lint (shellcheck over every shell script), install.sh, install.ps1 (PowerShell 7), install.ps1 under Windows PowerShell 5.1 (Windows only), .deb and .rpm (Linux only, built and checked without installing) — each with its command, the tools it needs, its operating systems and the doc line the Features page mirrors.",
+      "tags": [
+        "testing",
+        "suite",
+        "stages",
+        "config"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:tests/fixture-sets.sh",
+      "type": "file",
+      "name": "fixture-sets.sh",
+      "filePath": "tests/fixture-sets.sh",
+      "summary": "Makes a sets.txt in a given folder with one tiny set, drums, served from a local file:// address, so the packages can be tested installing sets without the network or 1.2 GB: writes a minimal kit.sfz, computes its checksum and size, and emits the set and file lines. Used with OXIGUITAR_SETS_FILE; the Release workflow uses it to test the .deb and .rpm.",
+      "tags": [
+        "testing",
+        "fixture",
+        "sets"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tests/test-install.ps1",
+      "type": "file",
+      "name": "test-install.ps1",
+      "filePath": "tests/test-install.ps1",
+      "summary": "Runs install.ps1 against four made-up sets served from local files — the same fixtures test-install.sh builds for install.sh, including a .tar.xz archive set — with no network: the listing, the defaults, the install, the metadata, running twice, a checksum mismatch, an unsafe sets file and the uninstall. Needs no network; run under pwsh or Windows PowerShell 5.1.",
+      "tags": [
+        "testing",
+        "installer",
+        "powershell"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:tests/test-install.sh",
+      "type": "file",
+      "name": "test-install.sh",
+      "filePath": "tests/test-install.sh",
+      "summary": "Runs install.sh against four made-up sets served from local files — plain sets, an archive set, and fixtures for the failure paths — with no network: the listing, the default sets and the others, the install, the metadata written per set, running it twice, a download that does not match its checksum, an unsafe sets file, and the uninstall. Needs bash and curl.",
+      "tags": [
+        "testing",
+        "installer",
+        "shell"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:tests/test-packages.sh",
+      "type": "file",
+      "name": "test-packages.sh",
+      "filePath": "tests/test-packages.sh",
+      "summary": "Builds the .deb or the .rpm as the Release workflow does and checks it without installing it: the .deb is linted where lintian is installed, its control files must ask at priority high with yes as the default and install the sets after configuring, and it must ship oxiguitar-install-sounds; the .rpm is built with a pre-release version (dash spelled as tilde), its scripts must honour OXIGUITAR_SKIP_SOUNDS and install the sets, and it must ship the command. scripts/test-all.py runs it as two stages.",
+      "tags": [
+        "testing",
+        "packaging",
+        "deb",
+        "rpm"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "config:tests/suite.json",
+      "target": "file:scripts/test-all.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    }
+  ]
+}
