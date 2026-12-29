@@ -2,32 +2,44 @@
 # architecture: they are a script and a list), a zip, install.sh, install.ps1,
 # sets.txt and SHA256SUMS, and tests the packages by installing them.
 #
-# - On a pull request, and on a push to develop or main: nothing is
-#   released. The files stay under the run for 14 days, with a ~dev version;
-#   those are the test builds.
+# - On a pull request: the .deb under the run for 14 days, with a ~dev
+#   version, to try by hand. Nothing for a change to documents.
+# - Started by hand: everything for the systems named, kept for 14 days too. The
+#   Release button does it for every system on develop before a release.
 # - On a pushed v* tag (only the maintainer makes them; v plus the version
 #   in VERSION): a DRAFT release holding all of it. Publishing the draft
 #   starts publish.yml.
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: Release
+# A run started by hand says in the list what it is for.
+run-name: ${{ inputs.systems && format('Release packages on {0}', inputs.systems) || '' }}
 
 on:
   pull_request:
   push:
-    branches: [develop, main]
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      systems:
+        description: "The systems to package for, space separated: linux, windows, macos"
+        type: string
+        default: linux
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  plan:
+    uses: mateusrdp/oxiguitar-packages/.github/workflows/plan.yml@main
+
   build:
     name: Build and test the packages
+    needs: plan
+    if: needs.plan.outputs.linux == 'true'
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -43,11 +55,13 @@ jobs:
           fi
           echo "version=$v" >> "$GITHUB_OUTPUT"
       - name: Build
+        env:
+          DEB_ONLY: ${{ needs.plan.outputs.deb_only }}
         run: |
           v='${{ steps.version.outputs.version }}'
           mkdir -p dist
           scripts/package/deb.sh "$v" dist
-          scripts/package/rpm.sh "$v" dist
+          [[ "$DEB_ONLY" == true ]] || scripts/package/rpm.sh "$v" dist
           cp install.sh install.ps1 sets.txt dist/
           d="oxiguitar-bettersounds-soundfonts-$v"
           mkdir -p "zip/$d"
@@ -92,6 +106,7 @@ jobs:
           grep -q 'db_input high oxiguitar-bettersounds-soundfonts/sound-sets' "$RUNNER_TEMP/control/config"
           grep -q '^Default: default' "$RUNNER_TEMP/control/templates"
       - name: Install the .rpm, then remove it
+        if: needs.plan.outputs.deb_only != 'true'
         run: |
           tests/fixture-sets.sh "$RUNNER_TEMP/fixture-rpm"
           fixture="$RUNNER_TEMP/fixture-rpm/sets.txt"
